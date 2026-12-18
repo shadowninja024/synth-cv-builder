@@ -141,7 +141,6 @@ function makeMiniPreview(bg, accent, ink, variant) {
 }
 
 const CV_TEMPLATES = [
-  // ================= MODERN (5) =================
   {
     id: "tpl-modern-1",
     number: 1,
@@ -274,8 +273,6 @@ const CV_TEMPLATES = [
       { id: "m5-e1", type: "text", x: 48, y: 300, width: 698, height: 210, fontSize: 13, color: "#1e293b", text: "Growth Engineer — NovaLabs (2024 – Present)\n• Launched landing page experiments lifting conversion by 42%.\n• Built automated analytics pipelines tracking funnel drop-offs.\n\nMarketing Analyst — PulseMedia (2022 – 2024)\n• Managed paid acquisition reporting across 6 digital channels." }
     ]
   },
-
-  // ================= CLASSIC (5) =================
   {
     id: "tpl-classic-1",
     number: 6,
@@ -390,8 +387,6 @@ const CV_TEMPLATES = [
       { id: "c5-rc2", type: "text", x: 564, y: 242, width: 206, height: 140, fontSize: 12, color: "#334155", text: "• Microsoft Office\n• Google Workspace\n• Notion & Slack\n• HTML & Python" }
     ]
   },
-
-  // ================= MINIMAL (5) =================
   {
     id: "tpl-minimal-1",
     number: 11,
@@ -488,8 +483,6 @@ const CV_TEMPLATES = [
       { id: "mn5-e1", type: "text", x: 80, y: 210, width: 634, height: 200, fontSize: 13, color: "#27272a", textAlign: "center", text: "Title — Company (2024 – Present)\nDelivered measurable results with minimal complexity.\n\nPrevious Title — Organization (2022 – 2024)\nSupported core operations and stakeholder reporting." }
     ]
   },
-
-  // ================= EXECUTIVE (5) =================
   {
     id: "tpl-exec-1",
     number: 16,
@@ -593,8 +586,6 @@ const CV_TEMPLATES = [
       { id: "ex5-e1", type: "text", x: 48, y: 290, width: 698, height: 210, fontSize: 13, color: "#334155", text: "Chief of Staff — Horizon AI (2023 – Present)\n• Prepared Series B board decks and investor updates.\n\nSenior Strategy Lead — CoreVentures (2020 – 2023)\n• Spearheaded market expansion into 3 new APAC regions." }
     ]
   },
-
-  // ================= CREATIVE (5) =================
   {
     id: "tpl-creative-1",
     number: 21,

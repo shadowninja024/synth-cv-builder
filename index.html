@@ -2,617 +2,115 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Synth CV Builder — Easy Visual Resume Maker</title>
-  <link rel="stylesheet" href="style.css" />
-  <style>
-    /* Light / Dark Studio Theme Tokens */
-    :root {
-      --studio-bg: #f3f5f9;
-      --studio-surface: #ffffff;
-      --studio-surface-muted: #f8fafc;
-      --studio-text: #0f172a;
-      --studio-text-muted: #475569;
-      --studio-border: #e2e8f0;
-      --studio-accent: #2563eb;
-      --studio-accent-text: #ffffff;
-      --studio-accent-soft: rgba(37, 99, 235, 0.12);
-      --studio-shadow: 0 10px 25px -10px rgba(15, 23, 42, 0.12);
-    }
-
-    :root[data-theme="dark"] {
-      --studio-bg: #090d16;
-      --studio-surface: #111827;
-      --studio-surface-muted: #182234;
-      --studio-text: #f8fafc;
-      --studio-text-muted: #94a3b8;
-      --studio-border: #1e293b;
-      --studio-accent: #38bdf8;
-      --studio-accent-text: #041019;
-      --studio-accent-soft: rgba(56, 189, 248, 0.14);
-      --studio-shadow: 0 14px 30px -12px rgba(0, 0, 0, 0.6);
-    }
-
-    body {
-      background-color: var(--studio-bg);
-      color: var(--studio-text);
-      transition: background-color 0.2s ease, color 0.2s ease;
-    }
-
-    .top-nav {
-      display: flex !important;
-      flex-direction: row !important;
-      align-items: center !important;
-      justify-content: space-between !important;
-      flex-wrap: nowrap !important;
-      gap: 0.75rem !important;
-      padding: 0.65rem 1rem !important;
-      position: sticky;
-      top: 0;
-      z-index: 1000;
-      background-color: var(--studio-surface);
-      color: var(--studio-text);
-      border-bottom: 1px solid var(--studio-border);
-      box-shadow: var(--studio-shadow);
-    }
-
-    .brand-group {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      min-width: 0;
-    }
-
-    .brand-sub {
-      display: none;
-    }
-
-    @media (min-width: 769px) {
-      .brand-sub {
-        display: block;
-        color: var(--studio-text-muted);
-      }
-    }
-
-    /* Compact Right-Side Controls (Icon Theme Toggle + Hamburger Menu) */
-    .header-right-controls {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-left: auto;
-      flex-shrink: 0;
-    }
-
-    .icon-action-btn {
-      width: 38px;
-      height: 38px;
-      border-radius: 10px;
-      border: 1px solid var(--studio-border);
-      background-color: var(--studio-surface-muted);
-      color: var(--studio-text);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      cursor: pointer;
-      padding: 0;
-      transition: background-color 0.15s ease, border-color 0.15s ease;
-    }
-
-    .icon-action-btn:hover {
-      border-color: var(--studio-accent);
-    }
-
-    .icon-action-btn svg {
-      width: 20px;
-      height: 20px;
-      display: block;
-    }
-
-    /* Hamburger visible on mobile; nav-steps & actions live in dropdown panel */
-    .menu-toggle-btn {
-      display: inline-flex;
-    }
-
-    .header-menu-panel {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-    }
-
-    @media (max-width: 768px) {
-      .header-menu-panel {
-        display: none;
-        position: absolute;
-        top: calc(100% + 6px);
-        right: 10px;
-        width: min(290px, calc(100vw - 20px));
-        flex-direction: column;
-        align-items: stretch;
-        gap: 0.65rem;
-        padding: 0.85rem;
-        border-radius: 14px;
-        background-color: var(--studio-surface);
-        border: 1px solid var(--studio-border);
-        box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.35);
-        z-index: 1200;
-      }
-
-      .header-menu-panel.open {
-        display: flex;
-      }
-
-      .header-menu-panel .nav-steps {
-        display: flex;
-        flex-direction: column;
-        width: 100%;
-        gap: 0.4rem;
-      }
-
-      .header-menu-panel .step-btn {
-        width: 100%;
-        text-align: left;
-      }
-
-      .header-menu-panel .top-actions {
-        width: 100%;
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 0.4rem;
-      }
-    }
-
-    @media (min-width: 769px) {
-      .menu-toggle-btn {
-        display: none;
-      }
-    }
-
-    .hero-strip,
-    .tool-dock,
-    .mobile-zoom-bar {
-      background-color: var(--studio-surface);
-      color: var(--studio-text);
-      border-color: var(--studio-border);
-      box-shadow: var(--studio-shadow);
-    }
-
-    .hero-strip p,
-    .helper-text,
-    .tool-title,
-    .sublabel,
-    .help-list {
-      color: var(--studio-text-muted);
-    }
-
-    .search-input,
-    .select-input,
-    .mini-select,
-    .tool-btn,
-    .btn-light,
-    .seg-btn,
-    .zoom-chip-btn,
-    .zoom-chip-label {
-      background-color: var(--studio-surface-muted);
-      color: var(--studio-text);
-      border-color: var(--studio-border);
-    }
-
-    .btn-primary,
-    .step-btn.active,
-    .seg-btn.active {
-      background-color: var(--studio-accent);
-      color: var(--studio-accent-text);
-    }
-
-    /* Distinct Template Archetype Badges & Accent Rings */
-    .template-card[data-archetype="editorial"] {
-      border-top: 4px solid #2563eb;
-    }
-
-    .template-card[data-archetype="bento"] {
-      border-top: 4px solid #7c3aed;
-    }
-
-    .template-card[data-archetype="timeline"] {
-      border-top: 4px solid #059669;
-    }
-
-    .template-card[data-archetype="showcase"] {
-      border-top: 4px solid #db2777;
-    }
-
-    .template-card[data-archetype="matrix"] {
-      border-top: 4px solid #d97706;
-    }
-
-    .archetype-pill {
-      display: inline-block;
-      margin-top: 6px;
-      padding: 2px 8px;
-      border-radius: 999px;
-      font-size: 0.7rem;
-      font-weight: 600;
-      background-color: var(--studio-accent-soft);
-      color: var(--studio-accent);
-    }
-
-    /* Keep A4 resume sheet crisp for viewing & printing */
-    .cv-sheet {
-      background-color: #ffffff;
-      color: #111827;
-    }
-
-    @media print {
-      .header-right-controls,
-      .header-menu-panel,
-      .archetype-pill {
-        display: none !important;
-      }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Synth CV Builder</title>
+  <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <!-- COMPACT TOP NAVIGATION -->
-  <header class="top-nav no-print">
-    <div class="brand-group">
-      <div class="logo-mark">SCV</div>
+  <header class="topbar">
+    <div class="brand-wrap">
+      <div class="brand-badge">SCV</div>
       <div>
-        <div class="brand-name">Synth CV Builder</div>
-        <div class="brand-sub">Simple Drag &amp; Drop Resume Studio</div>
+        <div class="brand-title">Synth CV Builder</div>
+        <div class="brand-sub">Drag, Drop &amp; Snap Resume Studio</div>
       </div>
     </div>
 
-    <!-- Collapsible Navigation Panel (inline on desktop, dropdown under 3-line menu on mobile) -->
-    <div id="headerMenuPanel" class="header-menu-panel">
-      <nav class="nav-steps" aria-label="Builder steps">
-        <button id="stepTemplatesBtn" class="step-btn active" type="button">1. Templates (100)</button>
-        <button id="stepEditorBtn" class="step-btn" type="button">2. Edit Resume</button>
-      </nav>
-
-      <div class="top-actions" id="editorTopActions" style="display: none;">
-        <button id="undoBtn" class="btn btn-light" type="button" title="Undo last change">Undo</button>
-        <button id="resetTemplateBtn" class="btn btn-light" type="button">Reset</button>
-        <button id="backToTemplatesBtn" class="btn btn-light" type="button">Templates</button>
-        <button id="printResumeBtn" class="btn btn-primary" type="button">Save PDF</button>
-      </div>
+    <div class="step-tabs">
+      <button class="step-tab active" data-view="gallery">1. Templates</button>
+      <button class="step-tab" data-view="editor">2. Edit Resume</button>
     </div>
 
-    <!-- Right-Aligned Symbol Controls: Light/Dark Toggle + 3-Line Menu -->
-    <div class="header-right-controls">
-      <button
-        id="themeToggleBtn"
-        class="icon-action-btn"
-        type="button"
-        aria-label="Toggle light or dark mode"
-        title="Toggle light/dark mode"
-      >
-        <!-- Sun Icon (shown when in dark mode to switch to light) -->
-        <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
-          <circle cx="12" cy="12" r="4"></circle>
-          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-        </svg>
-        <!-- Moon Icon (shown when in light mode to switch to dark) -->
-        <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
-        </svg>
-      </button>
-
-      <button
-        id="menuToggleBtn"
-        class="icon-action-btn menu-toggle-btn"
-        type="button"
-        aria-label="Open menu"
-        aria-expanded="false"
-        aria-controls="headerMenuPanel"
-        title="Menu"
-      >
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
-          <line x1="4" y1="7" x2="20" y2="7"></line>
-          <line x1="4" y1="12" x2="20" y2="12"></line>
-          <line x1="4" y1="17" x2="20" y2="17"></line>
-        </svg>
-      </button>
+    <div class="actions-bar">
+      <button class="btn" id="undoBtn">Undo</button>
+      <button class="btn" id="resetBtn">Reset</button>
+      <button class="btn" id="openTemplatesBtn">Templates</button>
+      <button class="btn btn-primary" id="savePdfBtn">Save PDF</button>
+      <button class="btn" id="darkToggleBtn" title="Toggle Theme">◐</button>
     </div>
   </header>
 
-  <!-- PAGE 1: TEMPLATE GALLERY -->
-  <section id="templatesView" class="templates-page no-print">
-    <div class="hero-strip">
-      <div>
+  <section id="galleryView" class="view active">
+    <div class="gallery-wrap">
+      <div class="gallery-hero">
         <h1>Pick a CV Template to Start</h1>
-        <p>Tap or click any of the 100 layouts across distinct editorial, bento, timeline, showcase, and matrix styles.</p>
-      </div>
-      <div class="filter-controls">
-        <input id="templateSearch" type="search" class="search-input" placeholder="Search templates..." />
-        <select id="categoryFilter" class="select-input" aria-label="Filter by category">
-          <option value="all">All Categories (100)</option>
-          <option value="Modern">Modern (Editorial &amp; Bento)</option>
-          <option value="Classic">Classic (Structured &amp; Matrix)</option>
-          <option value="Minimal">Minimal (Clean Editorial)</option>
-          <option value="Executive">Executive (Timeline &amp; Matrix)</option>
-          <option value="Creative">Creative (Showcase &amp; Bento)</option>
-        </select>
-        <select id="archetypeFilter" class="select-input" aria-label="Filter by layout style">
-          <option value="all">All Layout Styles</option>
-          <option value="editorial">Editorial Split</option>
-          <option value="bento">Bento Mosaic</option>
-          <option value="timeline">Timeline Stream</option>
-          <option value="showcase">Showcase Banner</option>
-          <option value="matrix">Compact Matrix</option>
-        </select>
-      </div>
-    </div>
-
-    <div id="templateGrid" class="template-grid"></div>
-  </section>
-
-  <!-- PAGE 2: DESKTOP & MOBILE VISUAL EDITOR -->
-  <section id="editorView" class="editor-page hidden">
-    <aside class="tool-dock no-print" aria-label="Resume tools">
-      <!-- Add Text, Photo & Shapes -->
-      <div class="tool-section">
-        <div class="tool-title">Add Text &amp; Photo</div>
-        <div class="add-grid">
-          <button id="addHeadingBtn" class="tool-btn" type="button">+ Heading</button>
-          <button id="addTextBtn" class="tool-btn" type="button">+ Text Box</button>
-          <label class="tool-btn file-label" for="photoInput">
-            + Photo
-            <input id="photoInput" type="file" accept="image/*" hidden />
-          </label>
-          <button id="addDividerBtn" class="tool-btn" type="button">+ Line</button>
-        </div>
-
-        <div class="tool-title" style="margin-top: 0.35rem;">Add Shape</div>
-        <div class="add-grid-3">
-          <button id="addRectBtn" class="tool-btn" type="button">+ Rect</button>
-          <button id="addRoundRectBtn" class="tool-btn" type="button">+ Rounded</button>
-          <button id="addCircleBtn" class="tool-btn" type="button">+ Circle</button>
-        </div>
+        <p>Tap any template across Modern, Classic, Minimal, Executive, and Creative styles.</p>
       </div>
 
-      <!-- Page Background & Grid -->
-      <div class="tool-section">
-        <div class="tool-title">Page Background</div>
-        <div class="bg-row">
-          <label class="color-chip" title="Custom page color">
-            <input id="pageBgColor" type="color" value="#ffffff" />
-            <span>Color</span>
-          </label>
-          <button class="swatch" type="button" data-bg="#ffffff" style="background:#ffffff;" title="White"></button>
-          <button class="swatch" type="button" data-bg="#f8fafc" style="background:#f8fafc;" title="Soft Gray"></button>
-          <button class="swatch" type="button" data-bg="#fefce8" style="background:#fefce8;" title="Warm Cream"></button>
-          <button class="swatch" type="button" data-bg="#f0f9ff" style="background:#f0f9ff;" title="Ice Blue"></button>
-          <button class="swatch" type="button" data-bg="#f0fdf4" style="background:#f0fdf4;" title="Soft Mint"></button>
-        </div>
-        <label class="checkbox-row">
-          <input id="snapGridToggle" type="checkbox" checked />
-          <span>Snap to 10px grid</span>
-        </label>
+      <div class="filter-bar">
+        <input type="search" id="searchInput" class="search-input" placeholder="Search templates..." />
+        <select id="categoryFilter" class="filter-select"></select>
       </div>
 
-      <!-- Selected Item Inspector -->
-      <div class="tool-section" id="selectedItemTools">
-        <div class="tool-title">Selected Item</div>
-        <p id="selectionHint" class="helper-text">Tap a block once to select &amp; move. Use <strong>Edit Text</strong> or double-tap to type. Pinch with 2 fingers on a selected block to zoom/size it.</p>
-
-        <div class="item-actions" id="itemControls" style="display: none;">
-          <!-- Font Family, Font Size, Alignment & Lists (for text & headings) -->
-          <div id="fontControls" style="display: none; flex-direction: column; gap: 0.45rem;">
-            <button id="editTextModeBtn" class="btn btn-light small-btn" type="button">Edit Text (Keyboard)</button>
-
-            <label class="inline-control">
-              <span>Font</span>
-              <select id="fontFamilySelect" class="mini-select">
-                <option value="inherit">Template Default</option>
-                <option value='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'>Sans Clean</option>
-                <option value='Georgia, Cambria, "Times New Roman", serif'>Classic Serif</option>
-                <option value='"Trebuchet MS", "Segoe UI", sans-serif'>Modern Humanist</option>
-                <option value='"Courier New", Courier, monospace'>Monospace</option>
-              </select>
-            </label>
-
-            <label class="inline-control">
-              <span>Text Size: <strong id="fontSizeVal">15px</strong></span>
-              <input id="fontSizeRange" type="range" min="11" max="64" value="15" />
-            </label>
-
-            <!-- Word-like Text Alignment -->
-            <div class="toolbar-subrow">
-              <span class="sublabel">Align</span>
-              <div class="seg-group" role="group" aria-label="Text alignment">
-                <button id="alignLeftBtn" class="seg-btn active" type="button" title="Align Left">Left</button>
-                <button id="alignCenterBtn" class="seg-btn" type="button" title="Align Center">Center</button>
-                <button id="alignRightBtn" class="seg-btn" type="button" title="Align Right">Right</button>
-                <button id="alignJustifyBtn" class="seg-btn" type="button" title="Justify">Justify</button>
-              </div>
-            </div>
-
-            <!-- Word-like Bullets & Numbered List -->
-            <div class="toolbar-subrow">
-              <span class="sublabel">List</span>
-              <div class="seg-group" role="group" aria-label="List formatting">
-                <button id="bulletListBtn" class="seg-btn" type="button" title="Toggle Bullet List (•)">• Bullets</button>
-                <button id="numberListBtn" class="seg-btn" type="button" title="Toggle Numbered List (1. 2. 3.)">1. Numbered</button>
-              </div>
-            </div>
-          </div>
-
-          <!-- Stroke / Border Color & Shape Options -->
-          <label class="inline-control" id="borderColorRow">
-            <span id="borderColorLabel">Color</span>
-            <input id="itemColorInput" type="color" value="#111827" />
-          </label>
-
-          <div id="shapeControls" style="display: none; flex-direction: column; gap: 0.45rem;">
-            <label class="inline-control">
-              <span>Thickness: <strong id="thicknessVal">2px</strong></span>
-              <input id="thicknessRange" type="range" min="0" max="16" value="2" />
-            </label>
-
-            <div class="fill-row">
-              <label class="inline-control" style="flex: 1;">
-                <span>Fill Color</span>
-                <input id="shapeFillInput" type="color" value="#dbeafe" />
-              </label>
-              <label class="checkbox-row" style="margin: 0;">
-                <input id="noFillToggle" type="checkbox" />
-                <span>No Fill</span>
-              </label>
-            </div>
-          </div>
-
-          <div class="two-col-btns">
-            <button id="duplicateItemBtn" class="btn btn-light small-btn" type="button">Duplicate</button>
-            <button id="bringFrontBtn" class="btn btn-light small-btn" type="button">Bring Front</button>
-          </div>
-
-          <button id="photoShapeBtn" class="btn btn-light small-btn" type="button" style="display:none;">Toggle Circle Photo</button>
-          <button id="deleteItemBtn" class="btn btn-danger small-btn" type="button">Delete</button>
-        </div>
-      </div>
-
-      <div class="tool-section desktop-only-help">
-        <div class="tool-title">Quick Help</div>
-        <ul class="help-list">
-          <li><strong>Move &amp; Zoom Block:</strong> 1 finger drags a block; 2 fingers pinch on a selected block to zoom text size &amp; box size together.</li>
-          <li><strong>Type Text:</strong> Tap <strong>Edit Text</strong> or double-tap a block to open typing without accidental drag/selection.</li>
-          <li><strong>Edges:</strong> Drag right edge for width or bottom edge for height.</li>
-        </ul>
-      </div>
-    </aside>
-
-    <!-- Scaled Wrapper + Fixed A4 Sheet -->
-    <div id="canvasArea" class="canvas-area">
-      <div id="sheetScaleBox" class="sheet-scale-box">
-        <div id="cvSheet" class="cv-sheet" role="region" aria-label="Resume page"></div>
-      </div>
-
-      <!-- Compact Mobile Sheet Zoom Bar -->
-      <div id="mobileZoomBar" class="mobile-zoom-bar no-print" aria-label="Sheet zoom controls">
-        <button id="zoomOutBtn" class="zoom-chip-btn" type="button" title="Zoom out sheet">−</button>
-        <button id="zoomResetBtn" class="zoom-chip-label" type="button" title="Reset sheet zoom to fit">100%</button>
-        <button id="zoomInBtn" class="zoom-chip-btn" type="button" title="Zoom in sheet">+</button>
-      </div>
+      <div id="templateGrid" class="template-grid"></div>
     </div>
   </section>
 
-  <script>
-    (() => {
-      // --- Light / Dark Symbol Toggle (persisted across views & reloads) ---
-      const STORAGE_KEY = "synth_cv_theme_mode";
-      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      const themeToggleBtn = document.getElementById("themeToggleBtn");
-      const sunIcon = document.getElementById("sunIcon");
-      const moonIcon = document.getElementById("moonIcon");
+  <section id="editorView" class="view">
+    <div class="editor-layout">
+      <aside class="sidebar">
+        <div class="panel-section">
+          <h3>Add Elements</h3>
+          <div class="tool-grid">
+            <button class="btn" id="addHeadingBtn">+ Heading</button>
+            <button class="btn" id="addTextBtn">+ Text Box</button>
+            <button class="btn" id="addPhotoBtn">+ Photo</button>
+            <button class="btn" id="addDividerBtn">+ Line</button>
+          </div>
+          <input type="file" id="photoFileInput" accept="image/*" style="display:none;" />
+        </div>
 
-      function getInitialTheme() {
-        const saved = localStorage.getItem(STORAGE_KEY);
-        if (saved === "light" || saved === "dark") return saved;
-        return mediaQuery.matches ? "dark" : "light";
-      }
+        <div class="panel-section">
+          <h3>Add Shape</h3>
+          <div class="tool-grid">
+            <button class="btn" id="addRectBtn">+ Rect</button>
+            <button class="btn" id="addRoundBtn">+ Rounded</button>
+            <button class="btn" id="addCircleBtn">+ Circle</button>
+          </div>
+        </div>
 
-      function applyTheme(theme) {
-        const effective = theme === "dark" ? "dark" : "light";
-        document.documentElement.dataset.theme = effective;
-        localStorage.setItem(STORAGE_KEY, effective);
+        <div class="panel-section">
+          <h3>Page Background</h3>
+          <div class="prop-row">
+            <label>Color</label>
+            <input type="color" id="pageBgInput" value="#ffffff" />
+          </div>
+          <div class="swatch-row">
+            <span class="swatch" data-bg="#ffffff" style="background:#ffffff;"></span>
+            <span class="swatch" data-bg="#f8fafc" style="background:#f8fafc;"></span>
+            <span class="swatch" data-bg="#fefce8" style="background:#fefce8;"></span>
+            <span class="swatch" data-bg="#f0fdfa" style="background:#f0fdfa;"></span>
+            <span class="swatch" data-bg="#0f172a" style="background:#0f172a;"></span>
+          </div>
+          <div class="prop-row" style="margin-top:10px;">
+            <label><input type="checkbox" id="snapGridCheck" checked /> Snap to 10px grid</label>
+          </div>
+        </div>
 
-        if (sunIcon && moonIcon) {
-          sunIcon.style.display = effective === "dark" ? "block" : "none";
-          moonIcon.style.display = effective === "dark" ? "none" : "block";
-        }
-        if (themeToggleBtn) {
-          themeToggleBtn.setAttribute(
-            "aria-label",
-            effective === "dark" ? "Switch to light mode" : "Switch to dark mode"
-          );
-          themeToggleBtn.title = effective === "dark" ? "Switch to light mode" : "Switch to dark mode";
-        }
-      }
+        <div class="panel-section">
+          <h3>Selected Item</h3>
+          <div id="propsPanel"></div>
+        </div>
 
-      applyTheme(getInitialTheme());
+        <div class="help-box">
+          <strong>Shape &amp; Photo Snap Rules:</strong><br/>
+          • Selecting a filled shape keeps text &amp; blocks above it visible and clickable.<br/>
+          • Hollow ("No Fill") shapes let clicks pass through to text inside.<br/>
+          • Drag a photo near a shape for a 50% snap preview; release to fill the shape (keeping its border), or drag outside and release to detach.
+        </div>
+      </aside>
 
-      if (themeToggleBtn) {
-        themeToggleBtn.addEventListener("click", () => {
-          const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
-          applyTheme(current === "dark" ? "light" : "dark");
-        });
-      }
+      <main class="canvas-stage">
+        <div id="cvPage" class="cv-page"></div>
 
-      // --- 3-Line Hamburger Dropdown Menu ---
-      const menuToggleBtn = document.getElementById("menuToggleBtn");
-      const headerMenuPanel = document.getElementById("headerMenuPanel");
-
-      function closeMenu() {
-        if (!headerMenuPanel || !menuToggleBtn) return;
-        headerMenuPanel.classList.remove("open");
-        menuToggleBtn.setAttribute("aria-expanded", "false");
-      }
-
-      if (menuToggleBtn && headerMenuPanel) {
-        menuToggleBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const isOpen = headerMenuPanel.classList.toggle("open");
-          menuToggleBtn.setAttribute("aria-expanded", String(isOpen));
-        });
-
-        // Close menu after clicking any option inside it
-        headerMenuPanel.addEventListener("click", (e) => {
-          if (e.target.closest("button")) {
-            closeMenu();
-          }
-        });
-
-        // Close menu when tapping outside
-        document.addEventListener("click", (e) => {
-          if (!headerMenuPanel.contains(e.target) && !menuToggleBtn.contains(e.target)) {
-            closeMenu();
-          }
-        });
-      }
-
-      // --- Distinct Layout Archetype Badges & Filter ---
-      const archetypes = ["editorial", "bento", "timeline", "showcase", "matrix"];
-      const labels = {
-        editorial: "Editorial Split",
-        bento: "Bento Mosaic",
-        timeline: "Timeline Stream",
-        showcase: "Showcase Banner",
-        matrix: "Compact Matrix"
-      };
-
-      const grid = document.getElementById("templateGrid");
-      const archetypeFilter = document.getElementById("archetypeFilter");
-
-      function decorateAndFilterTemplates() {
-        if (!grid) return;
-        const selectedArchetype = archetypeFilter ? archetypeFilter.value : "all";
-        const cards = grid.querySelectorAll(".template-card");
-
-        cards.forEach((card, idx) => {
-          const arch = card.dataset.archetype || archetypes[idx % archetypes.length];
-          card.dataset.archetype = arch;
-
-          if (!card.querySelector(".archetype-pill")) {
-            const pill = document.createElement("span");
-            pill.className = "archetype-pill";
-            pill.textContent = labels[arch];
-            card.appendChild(pill);
-          }
-
-          card.style.display = selectedArchetype === "all" || arch === selectedArchetype ? "" : "none";
-        });
-      }
-
-      if (grid) {
-        const observer = new MutationObserver(decorateAndFilterTemplates);
-        observer.observe(grid, { childList: true, subtree: true });
-      }
-
-      if (archetypeFilter) {
-        archetypeFilter.addEventListener("change", decorateAndFilterTemplates);
-      }
-    })();
-  </script>
+        <div class="zoom-bar">
+          <button id="zoomOutBtn" title="Zoom Out">−</button>
+          <span id="zoomLabel">85%</span>
+          <button id="zoomInBtn" title="Zoom In">+</button>
+        </div>
+      </main>
+    </div>
+  </section>
 
   <script src="templates.js"></script>
   <script src="editor.js"></script>
