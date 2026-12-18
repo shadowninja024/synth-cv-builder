@@ -100,11 +100,13 @@
       <!-- Selected Item Inspector -->
       <div class="tool-section" id="selectedItemTools">
         <div class="tool-title">Selected Item</div>
-        <p id="selectionHint" class="helper-text">Tap or click any block once to edit text or move it. Drag edges/corners to resize.</p>
+        <p id="selectionHint" class="helper-text">Tap a block once to select &amp; move. Use <strong>Edit Text</strong> or double-tap to type. Pinch with 2 fingers on a selected block to zoom/size it.</p>
 
         <div class="item-actions" id="itemControls" style="display: none;">
           <!-- Font Family, Font Size, Alignment & Lists (for text & headings) -->
           <div id="fontControls" style="display: none; flex-direction: column; gap: 0.45rem;">
+            <button id="editTextModeBtn" class="btn btn-light small-btn" type="button">Edit Text (Keyboard)</button>
+
             <label class="inline-control">
               <span>Font</span>
               <select id="fontFamilySelect" class="mini-select">
@@ -117,8 +119,8 @@
             </label>
 
             <label class="inline-control">
-              <span>Size: <strong id="fontSizeVal">15px</strong></span>
-              <input id="fontSizeRange" type="range" min="11" max="48" value="15" />
+              <span>Text Size: <strong id="fontSizeVal">15px</strong></span>
+              <input id="fontSizeRange" type="range" min="11" max="64" value="15" />
             </label>
 
             <!-- Word-like Text Alignment -->
@@ -179,9 +181,9 @@
       <div class="tool-section desktop-only-help">
         <div class="tool-title">Quick Help</div>
         <ul class="help-list">
-          <li><strong>Edit &amp; Drag:</strong> Tap/click a block to select and type; drag the top/sides or use two fingers to zoom/resize.</li>
-          <li><strong>Horizontal &amp; Vertical:</strong> Drag the right edge to widen horizontally or the bottom edge to grow taller vertically.</li>
-          <li><strong>Zoom Page:</strong> Pinch with two fingers on empty sheet space to zoom the whole CV.</li>
+          <li><strong>Move &amp; Zoom Block:</strong> 1 finger drags a block; 2 fingers pinch on a selected block to zoom text size &amp; box size together.</li>
+          <li><strong>Type Text:</strong> Tap <strong>Edit Text</strong> or double-tap a block to open typing without accidental drag/selection.</li>
+          <li><strong>Edges:</strong> Drag right edge for width or bottom edge for height.</li>
         </ul>
       </div>
     </aside>

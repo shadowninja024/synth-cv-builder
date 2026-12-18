@@ -1,4 +1,4 @@
-const DRAFT_STORAGE_KEY = "synthcv.draft.v6";
+const DRAFT_STORAGE_KEY = "synthcv.draft.v7";
 const SHEET_W = 794;
 const SHEET_H = 1123;
 
@@ -35,6 +35,7 @@ const selectionHint = document.getElementById("selectionHint");
 const itemControls = document.getElementById("itemControls");
 
 const fontControls = document.getElementById("fontControls");
+const editTextModeBtn = document.getElementById("editTextModeBtn");
 const fontFamilySelect = document.getElementById("fontFamilySelect");
 const fontSizeRange = document.getElementById("fontSizeRange");
 const fontSizeVal = document.getElementById("fontSizeVal");
@@ -120,7 +121,7 @@ function rgbToHex(color) {
   );
 }
 
-/* Two-finger pinch zoom on empty sheet/canvas (does NOT move or select content) */
+/* Two-finger pinch zoom on empty sheet/canvas */
 function distBetween(a, b) {
   return Math.hypot(b.x - a.x, b.y - a.y);
 }
@@ -311,11 +312,33 @@ function loadTemplateIntoEditor(tpl) {
 }
 
 /* Selection & Inspector Controls */
+function exitBlockTextEdit(block) {
+  if (!block) return;
+  block.classList.remove("editing-text");
+  const editable = block.querySelector(".cv-editable");
+  if (editable) {
+    editable.contentEditable = "false";
+    editable.blur();
+  }
+  editTextModeBtn.classList.remove("active-mode");
+  editTextModeBtn.textContent = "Edit Text (Keyboard)";
+}
+
+function enterBlockTextEdit(block) {
+  if (!block) return;
+  const editable = block.querySelector(".cv-editable");
+  if (!editable) return;
+  block.classList.add("editing-text");
+  editable.contentEditable = "true";
+  editTextModeBtn.classList.add("active-mode");
+  editTextModeBtn.textContent = "Done Typing";
+  requestAnimationFrame(() => editable.focus());
+}
+
 function clearSelection() {
   if (selectedBlockEl) {
     selectedBlockEl.classList.remove("selected");
-    const prevEditable = selectedBlockEl.querySelector(".cv-editable");
-    if (prevEditable) prevEditable.contentEditable = "false";
+    exitBlockTextEdit(selectedBlockEl);
   }
   selectedBlockEl = null;
   itemControls.style.display = "none";
@@ -336,8 +359,7 @@ function updateAlignButtons(align) {
 function selectBlock(el) {
   if (selectedBlockEl && selectedBlockEl !== el) {
     selectedBlockEl.classList.remove("selected");
-    const prevEditable = selectedBlockEl.querySelector(".cv-editable");
-    if (prevEditable) prevEditable.contentEditable = "false";
+    exitBlockTextEdit(selectedBlockEl);
   }
   selectedBlockEl = el;
   el.classList.add("selected");
@@ -358,7 +380,7 @@ function selectBlock(el) {
   photoShapeBtn.style.display = isPhoto ? "inline-block" : "none";
 
   const size = parseInt(el.dataset.fontSize || "15", 10);
-  fontSizeRange.value = size;
+  fontSizeRange.value = Math.min(64, Math.max(11, size));
   fontSizeVal.textContent = `${size}px`;
   fontFamilySelect.value = el.dataset.fontFamily || "inherit";
   updateAlignButtons(el.dataset.textAlign || "left");
@@ -371,15 +393,17 @@ function selectBlock(el) {
 
   shapeFillInput.value = rgbToHex(el.dataset.fill || "#dbeafe");
   noFillToggle.checked = el.dataset.noFill === "true";
-
-  // Single click/tap makes text block editable right away
-  if (isText) {
-    const editable = el.querySelector(".cv-editable");
-    if (editable) {
-      editable.contentEditable = "true";
-    }
-  }
 }
+
+editTextModeBtn.addEventListener("click", () => {
+  if (!selectedBlockEl) return;
+  if (selectedBlockEl.classList.contains("editing-text")) {
+    exitBlockTextEdit(selectedBlockEl);
+    saveDraft();
+  } else {
+    enterBlockTextEdit(selectedBlockEl);
+  }
+});
 
 cvSheet.addEventListener("pointerdown", (e) => {
   if (e.target === cvSheet) {
@@ -398,12 +422,12 @@ fontFamilySelect.addEventListener("change", () => {
 });
 
 function applyFontSizeToBlock(block, size) {
-  const clamped = Math.max(10, Math.min(72, Math.round(size)));
+  const clamped = Math.max(10, Math.min(64, Math.round(size)));
   block.dataset.fontSize = clamped;
   const editable = block.querySelector(".cv-editable");
   if (editable) editable.style.fontSize = `${clamped}px`;
   if (selectedBlockEl === block) {
-    fontSizeRange.value = Math.min(48, Math.max(11, clamped));
+    fontSizeRange.value = Math.min(64, Math.max(11, clamped));
     fontSizeVal.textContent = `${clamped}px`;
   }
 }
@@ -648,8 +672,14 @@ function createBlock({
     editable.style.color = color;
     editable.textContent = text;
 
+    // Double-tap / double-click enters text edit mode cleanly
+    editable.addEventListener("dblclick", (ev) => {
+      ev.stopPropagation();
+      selectBlock(block);
+      enterBlockTextEdit(block);
+    });
+
     editable.addEventListener("input", () => {
-      // Auto-expand vertical box height if text overflows vertically
       if (type === "text" && editable.scrollHeight > block.clientHeight - 10) {
         block.style.height = `${Math.min(SHEET_H - (parseFloat(block.style.top) || 0), editable.scrollHeight + 16)}px`;
       }
@@ -689,7 +719,7 @@ function createBlock({
   bottomEdge.title = "Drag vertically to make taller/shorter";
   block.appendChild(bottomEdge);
 
-  // Corner handle (Both horizontal & vertical / pinch)
+  // Corner handle (Both horizontal & vertical)
   const cornerHandle = document.createElement("div");
   cornerHandle.className = "resize-handle";
   cornerHandle.title = "Drag corner to resize";
@@ -701,20 +731,22 @@ function createBlock({
   block.addEventListener("pointerdown", (e) => {
     if (e.target === cornerHandle || e.target === rightEdge || e.target === bottomEdge) return;
 
-    const wasSelected = selectedBlockEl === block;
     selectBlock(block);
 
-    const editable = e.target.closest(".cv-editable");
-    if (editable && wasSelected && document.activeElement === editable) {
+    // When in text-editing mode, let the user select/type text freely with 1 finger
+    if (block.classList.contains("editing-text") && e.target.closest(".cv-editable")) {
       return;
     }
 
+    e.preventDefault();
+    try {
+      block.setPointerCapture(e.pointerId);
+    } catch (_) {}
+
     localPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    // Two-finger pinch on selected block -> resize block instead of moving
+    // Two-finger pinch on selected block -> zoom font size & block size
     if (localPointers.size === 2) {
-      e.preventDefault();
-      block.setPointerCapture(e.pointerId);
       const pts = [...localPointers.values()];
       recordUndoSnapshot();
       localPinch = {
@@ -727,17 +759,6 @@ function createBlock({
       block.classList.remove("dragging");
       return;
     }
-
-    // If user clicks/taps a selected text block once, focus it for immediate typing
-    if (editable && wasSelected) {
-      editable.contentEditable = "true";
-      editable.focus();
-      return;
-    }
-
-    // Single-finger / mouse drag to move block
-    e.preventDefault();
-    block.setPointerCapture(e.pointerId);
 
     const startX = e.clientX;
     const startY = e.clientY;
@@ -753,10 +774,10 @@ function createBlock({
       if (localPointers.size >= 2 && localPinch) {
         const pts = [...localPointers.values()];
         const dist = Math.max(20, pointerDistance(pts[0], pts[1]));
-        const factor = Math.max(0.6, Math.min(2.4, dist / localPinch.initialDist));
+        const factor = Math.max(0.65, Math.min(2.2, dist / localPinch.initialDist));
         const leftPos = parseFloat(block.style.left) || 0;
         const topPos = parseFloat(block.style.top) || 0;
-        const nextW = Math.max(70, Math.min(SHEET_W - leftPos, localPinch.initialW * factor));
+        const nextW = Math.max(80, Math.min(SHEET_W - leftPos, localPinch.initialW * factor));
         block.style.width = `${Math.round(nextW)}px`;
 
         if (localPinch.type === "shape" || localPinch.type === "photo" || localPinch.type === "text") {
@@ -799,12 +820,7 @@ function createBlock({
         window.removeEventListener("pointermove", onMove);
         window.removeEventListener("pointerup", onUp);
         window.removeEventListener("pointercancel", onUp);
-        if (moved) {
-          saveDraft();
-        } else if (editable && !wasSelected) {
-          editable.contentEditable = "true";
-          editable.focus();
-        }
+        saveDraft();
       }
     }
 
@@ -818,8 +834,11 @@ function createBlock({
       e.stopPropagation();
       e.preventDefault();
       selectBlock(block);
+      exitBlockTextEdit(block);
       recordUndoSnapshot();
-      handleEl.setPointerCapture(e.pointerId);
+      try {
+        handleEl.setPointerCapture(e.pointerId);
+      } catch (_) {}
 
       const startX = e.clientX;
       const startY = e.clientY;
@@ -917,7 +936,7 @@ addTextBtn.addEventListener("click", () => {
     height: 90,
     fontSize: 14,
     color: "#1f2937",
-    text: "Tap once to type here. Drag the right edge for wider lines or bottom edge for taller height."
+    text: "Tap block to drag. Tap 'Edit Text' or double-tap to type."
   });
   selectBlock(b);
   saveDraft();
