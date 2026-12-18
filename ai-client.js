@@ -7,7 +7,7 @@ async function callResumeAI({ mode, role, notes, currentMarkdown, provider, apiK
       ? `Target role: ${role || "Software / Product Builder"}\nNotes to polish: ${notes || "Improve clarity and impact"}\n\nCurrent Markdown resume:\n${currentMarkdown}`
       : `Create a clean Markdown resume for target role: ${role || "Software Developer"}.\nCandidate notes:\n${notes || "Open-source web tools, Python & JS automation, cloud deployments."}\n\nReference style:\n${currentMarkdown.slice(0, 1200)}`;
 
-  // If user provides a free Gemini key directly in the browser:
+  // Direct browser call using user's free Gemini API key
   if (provider === "gemini" && apiKey) {
     const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
     const res = await fetch(endpoint, {
@@ -24,7 +24,7 @@ async function callResumeAI({ mode, role, notes, currentMarkdown, provider, apiK
     return text.trim();
   }
 
-  // If user provides a free Groq key directly in the browser:
+  // Direct browser call using user's free Groq API key
   if (provider === "groq" && apiKey) {
     const res = await fetch("https://api.groq.com/openai/v1/chat/completions", {
       method: "POST",
@@ -48,7 +48,7 @@ async function callResumeAI({ mode, role, notes, currentMarkdown, provider, apiK
     return text.trim();
   }
 
-  // Optional fallback if you deploy a small serverless route on Cloudflare/Vercel:
+  // Optional fallback for a serverless proxy (/api/resume-ai)
   const proxyRes = await fetch("/api/resume-ai", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
