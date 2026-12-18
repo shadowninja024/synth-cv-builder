@@ -1,84 +1,131 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Synth CV Builder — Minimalist Markdown Resume + AI</title>
+  <title>Synth CV Builder — Easy Visual Resume Maker</title>
   <link rel="stylesheet" href="style.css" />
-  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
 </head>
 <body>
-  <header class="topbar no-print">
-    <div class="brand">
-      <span class="pulse-dot" aria-hidden="true"></span>
-      <span class="wordmark">SYNTH CV BUILDER</span>
-      <span class="tag">OSS // ZERO-COST</span>
+  <!-- TOP NAVIGATION -->
+  <header class="top-nav no-print">
+    <div class="brand-group">
+      <div class="logo-mark">SCV</div>
+      <div>
+        <div class="brand-name">Synth CV Builder</div>
+        <div class="brand-sub">Simple Drag &amp; Drop Resume Studio</div>
+      </div>
     </div>
 
-    <div class="controls">
-      <button id="aiToggleBtn" class="btn ghost" type="button">AI Enhance</button>
-      <button id="themeToggleBtn" class="btn ghost" type="button" aria-label="Toggle dark or light mode">
-        Light Mode
-      </button>
-      <button id="downloadMdBtn" class="btn ghost" type="button">Export .MD</button>
-      <button id="printBtn" class="btn accent" type="button">Export PDF</button>
+    <nav class="nav-steps" aria-label="Builder steps">
+      <button id="stepTemplatesBtn" class="step-btn active" type="button">1. Choose Template (100)</button>
+      <button id="stepEditorBtn" class="step-btn" type="button">2. Edit Resume</button>
+    </nav>
+
+    <div class="top-actions" id="editorTopActions" style="display: none;">
+      <button id="undoBtn" class="btn btn-light" type="button" title="Undo last change">Undo</button>
+      <button id="resetTemplateBtn" class="btn btn-light" type="button">Reset Layout</button>
+      <button id="backToTemplatesBtn" class="btn btn-light" type="button">Change Template</button>
+      <button id="printResumeBtn" class="btn btn-primary" type="button">Save as PDF</button>
     </div>
   </header>
 
-  <section id="aiPanel" class="ai-panel no-print hidden" aria-label="AI Resume Assistant">
-    <div class="ai-grid">
-      <div class="field">
-        <label for="targetRole">Target Role &amp; Stack</label>
-        <input id="targetRole" type="text" placeholder="e.g. Full-Stack Builder — Python, JS, Cloud" />
+  <!-- PAGE 1: TEMPLATE GALLERY -->
+  <section id="templatesView" class="templates-page no-print">
+    <div class="hero-strip">
+      <div>
+        <h1>Pick a CV Template to Start</h1>
+        <p>Select any of the 100 layouts below. Drag text, headings, dividers, or your photo anywhere on the page.</p>
       </div>
-      <div class="field">
-        <label for="aiProvider">Free Provider</label>
-        <select id="aiProvider">
-          <option value="gemini">Gemini API (AI Studio Free)</option>
-          <option value="groq">Groq API (Free Tier)</option>
+      <div class="filter-controls">
+        <input id="templateSearch" type="search" class="search-input" placeholder="Search templates (e.g. Modern, Classic, Creative)..." />
+        <select id="categoryFilter" class="select-input" aria-label="Filter by category">
+          <option value="all">All Categories (100)</option>
+          <option value="Modern">Modern</option>
+          <option value="Classic">Classic</option>
+          <option value="Minimal">Minimal</option>
+          <option value="Executive">Executive</option>
+          <option value="Creative">Creative</option>
         </select>
       </div>
-      <div class="field">
-        <label for="userApiKey">Your API Key (stored locally)</label>
-        <input id="userApiKey" type="password" placeholder="Optional if using backend proxy" />
-      </div>
     </div>
 
-    <div class="ai-bottom">
-      <input
-        id="rawNotes"
-        type="text"
-        class="notes-input"
-        placeholder="Paste rough bullet or experience notes to generate/polish Markdown..."
-      />
-      <button id="generateBtn" class="btn accent" type="button">Generate MD</button>
-      <button id="polishSelectionBtn" class="btn ghost" type="button">Polish Bullets</button>
-    </div>
-    <p id="aiStatus" class="ai-status">Tip: Avoid pasting phone numbers, addresses, or sensitive IDs into free AI endpoints.</p>
+    <div id="templateGrid" class="template-grid"></div>
   </section>
 
-  <main class="stage">
-    <section class="pane editor-pane no-print">
-      <div class="pane-bar">
-        <span>MARKDOWN.SOURCE</span>
-        <span id="saveState" class="mono-muted">SYNCED // LOCAL</span>
+  <!-- PAGE 2: SIMPLE WORD-LIKE VISUAL EDITOR -->
+  <section id="editorView" class="editor-page hidden">
+    <!-- Beginner-Friendly Tool Dock -->
+    <aside class="tool-dock no-print" aria-label="Resume tools">
+      <div class="tool-section">
+        <div class="tool-title">Add to Page</div>
+        <button id="addHeadingBtn" class="tool-btn" type="button">+ Add Heading</button>
+        <button id="addTextBtn" class="tool-btn" type="button">+ Add Text Box</button>
+        <button id="addDividerBtn" class="tool-btn" type="button">+ Add Divider Line</button>
+        <label class="tool-btn file-label" for="photoInput">
+          + Add Photo
+          <input id="photoInput" type="file" accept="image/*" hidden />
+        </label>
       </div>
-      <textarea id="editor" spellcheck="false"></textarea>
-    </section>
 
-    <section class="pane preview-pane">
-      <div class="pane-bar no-print">
-        <span>LIVE.SHEET</span>
-        <span class="mono-muted">A4 / PRINT READY</span>
+      <div class="tool-section">
+        <div class="tool-title">Page Background</div>
+        <div class="bg-row">
+          <label class="color-chip" title="Custom page color">
+            <input id="pageBgColor" type="color" value="#ffffff" />
+            <span>Custom</span>
+          </label>
+          <button class="swatch" type="button" data-bg="#ffffff" style="background:#ffffff;" title="White"></button>
+          <button class="swatch" type="button" data-bg="#f8fafc" style="background:#f8fafc;" title="Soft Gray"></button>
+          <button class="swatch" type="button" data-bg="#fefce8" style="background:#fefce8;" title="Warm Cream"></button>
+          <button class="swatch" type="button" data-bg="#f0f9ff" style="background:#f0f9ff;" title="Ice Blue"></button>
+          <button class="swatch" type="button" data-bg="#f0fdf4" style="background:#f0fdf4;" title="Soft Mint"></button>
+        </div>
+        <label class="checkbox-row">
+          <input id="snapGridToggle" type="checkbox" checked />
+          <span>Snap to 10px grid while dragging</span>
+        </label>
       </div>
-      <div class="sheet-wrap">
-        <article id="resumePreview" class="resume-doc"></article>
-      </div>
-    </section>
-  </main>
 
-  <script src="default-resume.js"></script>
-  <script src="ai-client.js"></script>
-  <script src="app.js"></script>
+      <div class="tool-section" id="selectedItemTools">
+        <div class="tool-title">Selected Item</div>
+        <p id="selectionHint" class="helper-text">Click any heading, text box, divider, or photo on the CV to edit, move, resize, or style it.</p>
+        <div class="item-actions" id="itemControls" style="display: none;">
+          <label class="inline-control" id="sizeControlRow">
+            <span>Text Size</span>
+            <input id="fontSizeRange" type="range" min="11" max="42" value="15" />
+          </label>
+          <label class="inline-control">
+            <span>Color</span>
+            <input id="itemColorInput" type="color" value="#111827" />
+          </label>
+          <div class="two-col-btns">
+            <button id="duplicateItemBtn" class="btn btn-light small-btn" type="button">Duplicate</button>
+            <button id="bringFrontBtn" class="btn btn-light small-btn" type="button">Bring Front</button>
+          </div>
+          <button id="photoShapeBtn" class="btn btn-light small-btn" type="button" style="display:none;">Toggle Circle Photo</button>
+          <button id="deleteItemBtn" class="btn btn-danger small-btn" type="button">Delete Block</button>
+        </div>
+      </div>
+
+      <div class="tool-section">
+        <div class="tool-title">Quick Help</div>
+        <ul class="help-list">
+          <li><strong>Move:</strong> Drag any block around the A4 sheet.</li>
+          <li><strong>Type:</strong> Click inside any heading or text box to edit directly.</li>
+          <li><strong>Resize:</strong> Drag the blue bottom-right corner handle.</li>
+          <li><strong>Save:</strong> Your draft saves automatically in this browser.</li>
+        </ul>
+      </div>
+    </aside>
+
+    <!-- Resume Sheet Canvas -->
+    <div class="canvas-area">
+      <div id="cvSheet" class="cv-sheet" role="region" aria-label="Resume page"></div>
+    </div>
+  </section>
+
+  <script src="templates.js"></script>
+  <script src="editor.js"></script>
 </body>
 </html>
