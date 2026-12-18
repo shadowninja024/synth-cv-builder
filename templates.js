@@ -27,28 +27,26 @@ const STYLE_NAMES = [
 
 function buildDefaultBlocks(palette, layoutMode) {
   if (layoutMode === 1) {
-    // Sidebar / Left-accent style
     return [
-      { id: "b1", type: "heading", x: 40, y: 42, width: 230, height: 46, fontSize: 26, color: palette.accent, text: "Your Full Name" },
-      { id: "b2", type: "text", x: 40, y: 92, width: 225, height: 70, fontSize: 13, color: palette.muted, text: "Role / Title\nyou@email.com\nCity, Country" },
-      { id: "b3", type: "heading", x: 40, y: 190, width: 220, height: 28, fontSize: 16, color: palette.ink, text: "Skills" },
-      { id: "b4", type: "text", x: 40, y: 222, width: 225, height: 140, fontSize: 13, color: palette.ink, text: "• Skill One\n• Skill Two\n• Skill Three\n• Tools & Software" },
-      { id: "b5", type: "heading", x: 300, y: 46, width: 440, height: 32, fontSize: 18, color: palette.accent, text: "Experience" },
-      { id: "b6", type: "text", x: 300, y: 84, width: 445, height: 180, fontSize: 14, color: palette.ink, text: "Job Title — Company (2024 – Present)\n• Delivered measurable improvements and clean workflows.\n• Partnered with teammates to hit key milestones.\n\nEarlier Role — Organization (2022 – 2024)\n• Supported daily operations, reporting, and customer needs." },
-      { id: "b7", type: "heading", x: 300, y: 290, width: 440, height: 32, fontSize: 18, color: palette.accent, text: "Education & Projects" },
-      { id: "b8", type: "text", x: 300, y: 328, width: 445, height: 140, fontSize: 14, color: palette.muted, text: "Degree / Course — Institution (Year)\nKey Project: Brief summary of what you built and achieved." }
+      { id: "b1", type: "heading", x: 36, y: 40, width: 240, height: 46, fontSize: 25, color: palette.accent, text: "Your Full Name" },
+      { id: "b2", type: "text", x: 36, y: 92, width: 235, height: 80, fontSize: 13, color: palette.muted, text: "Role / Title\nyou@email.com\nCity, Country" },
+      { id: "b3", type: "heading", x: 36, y: 195, width: 230, height: 28, fontSize: 16, color: palette.ink, text: "Skills" },
+      { id: "b4", type: "text", x: 36, y: 228, width: 235, height: 150, fontSize: 13, color: palette.ink, text: "• Skill One\n• Skill Two\n• Skill Three\n• Tools & Software" },
+      { id: "b5", type: "heading", x: 300, y: 44, width: 450, height: 32, fontSize: 18, color: palette.accent, text: "Experience" },
+      { id: "b6", type: "text", x: 300, y: 82, width: 455, height: 185, fontSize: 14, color: palette.ink, text: "Job Title — Company (2024 – Present)\n• Delivered measurable improvements and clean workflows.\n• Partnered with teammates to hit key milestones.\n\nEarlier Role — Organization (2022 – 2024)\n• Supported daily operations, reporting, and customer needs." },
+      { id: "b7", type: "heading", x: 300, y: 295, width: 450, height: 32, fontSize: 18, color: palette.accent, text: "Education & Projects" },
+      { id: "b8", type: "text", x: 300, y: 334, width: 455, height: 145, fontSize: 14, color: palette.muted, text: "Degree / Course — Institution (Year)\nKey Project: Brief summary of what you built and achieved." }
     ];
   }
 
-  // Standard clean layout
   return [
-    { id: "b1", type: "heading", x: 48, y: 44, width: 460, height: 46, fontSize: 30, color: palette.ink, text: "Your Full Name" },
-    { id: "b2", type: "text", x: 48, y: 92, width: 520, height: 28, fontSize: 14, color: palette.accent, text: "Role / Title • City, Country • you@email.com • Portfolio / LinkedIn" },
-    { id: "b3", type: "divider", x: 48, y: 128, width: 696, height: 22, color: palette.accent },
-    { id: "b4", type: "heading", x: 48, y: 158, width: 300, height: 30, fontSize: 18, color: palette.accent, text: "Experience" },
-    { id: "b5", type: "text", x: 48, y: 194, width: 696, height: 155, fontSize: 14, color: palette.ink, text: "Job Title — Company Name (2024 – Present)\n• Built key features and improved workflow speed.\n• Collaborated with team members to ship reliable updates on schedule.\n\nPrevious Role — Organization (2022 – 2024)\n• Handled daily operations, documentation, and client support." },
-    { id: "b6", type: "heading", x: 48, y: 372, width: 300, height: 30, fontSize: 18, color: palette.accent, text: "Education & Skills" },
-    { id: "b7", type: "text", x: 48, y: 408, width: 696, height: 140, fontSize: 14, color: palette.muted, text: "Degree / Course — College or University (Year)\n\nKey Skills: Communication, Problem Solving, Tools, Teamwork" }
+    { id: "b1", type: "heading", x: 48, y: 44, width: 480, height: 46, fontSize: 30, color: palette.ink, text: "Your Full Name" },
+    { id: "b2", type: "text", x: 48, y: 94, width: 560, height: 28, fontSize: 14, color: palette.accent, text: "Role / Title • City, Country • you@email.com • Portfolio / LinkedIn" },
+    { id: "b3", type: "divider", x: 48, y: 130, width: 696, height: 22, color: palette.accent },
+    { id: "b4", type: "heading", x: 48, y: 160, width: 320, height: 30, fontSize: 18, color: palette.accent, text: "Experience" },
+    { id: "b5", type: "text", x: 48, y: 196, width: 696, height: 160, fontSize: 14, color: palette.ink, text: "Job Title — Company Name (2024 – Present)\n• Built key features and improved workflow speed.\n• Collaborated with team members to ship reliable updates on schedule.\n\nPrevious Role — Organization (2022 – 2024)\n• Handled daily operations, documentation, and client support." },
+    { id: "b6", type: "heading", x: 48, y: 376, width: 320, height: 30, fontSize: 18, color: palette.accent, text: "Education & Skills" },
+    { id: "b7", type: "text", x: 48, y: 412, width: 696, height: 145, fontSize: 14, color: palette.muted, text: "Degree / Course — College or University (Year)\n\nKey Skills: Communication, Problem Solving, Tools, Teamwork" }
   ];
 }
 
