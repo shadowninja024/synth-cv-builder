@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SYNTH.CV — Minimalist Markdown Resume + AI</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+</head>
+<body>
+  <header class="topbar no-print">
+    <div class="brand">
+      <span class="pulse-dot" aria-hidden="true"></span>
+      <span class="wordmark">SYNTH.CV</span>
+      <span class="tag">OSS // ZERO-COST</span>
+    </div>
+
+    <div class="controls">
+      <button id="aiToggleBtn" class="btn ghost" type="button">AI Enhance</button>
+      <button id="themeToggleBtn" class="btn ghost" type="button" aria-label="Toggle dark or light mode">
+        Light Mode
+      </button>
+      <button id="downloadMdBtn" class="btn ghost" type="button">Export .MD</button>
+      <button id="printBtn" class="btn accent" type="button">Export PDF</button>
+    </div>
+  </header>
+
+  <section id="aiPanel" class="ai-panel no-print hidden" aria-label="AI Resume Assistant">
+    <div class="ai-grid">
+      <div class="field">
+        <label for="targetRole">Target Role &amp; Stack</label>
+        <input id="targetRole" type="text" placeholder="e.g. Full-Stack Builder — Python, JS, Cloud" />
+      </div>
+      <div class="field">
+        <label for="aiProvider">Free Provider</label>
+        <select id="aiProvider">
+          <option value="gemini">Gemini API (AI Studio Free)</option>
+          <option value="groq">Groq API (Free Tier)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="userApiKey">Your API Key (stored locally)</label>
+        <input id="userApiKey" type="password" placeholder="Optional if using backend proxy" />
+      </div>
+    </div>
+
+    <div class="ai-bottom">
+      <input
+        id="rawNotes"
+        type="text"
+        class="notes-input"
+        placeholder="Paste rough bullet or experience notes to generate/polish Markdown..."
+      />
+      <button id="generateBtn" class="btn accent" type="button">Generate MD</button>
+      <button id="polishSelectionBtn" class="btn ghost" type="button">Polish Bullets</button>
+    </div>
+    <p id="aiStatus" class="ai-status">Tip: Avoid pasting phone numbers, addresses, or sensitive IDs into free AI endpoints.</p>
+  </section>
+
+  <main class="stage">
+    <section class="pane editor-pane no-print">
+      <div class="pane-bar">
+        <span>MARKDOWN.SOURCE</span>
+        <span id="saveState" class="mono-muted">SYNCED // LOCAL</span>
+      </div>
+      <textarea id="editor" spellcheck="false"></textarea>
+    </section>
+
+    <section class="pane preview-pane">
+      <div class="pane-bar no-print">
+        <span>LIVE.SHEET</span>
+        <span class="mono-muted">A4 / PRINT READY</span>
+      </div>
+      <div class="sheet-wrap">
+        <article id="resumePreview" class="resume-doc"></article>
+      </div>
+    </section>
+  </main>
+
+  <script src="default-resume.js"></script>
+  <script src="ai-client.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
