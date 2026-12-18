@@ -1,4 +1,4 @@
-const DRAFT_STORAGE_KEY = "synthcv.draft.v7";
+const DRAFT_STORAGE_KEY = "synthcv.draft.v8";
 const SHEET_W = 794;
 const SHEET_H = 1123;
 
@@ -19,6 +19,9 @@ const categoryFilter = document.getElementById("categoryFilter");
 const canvasArea = document.getElementById("canvasArea");
 const sheetScaleBox = document.getElementById("sheetScaleBox");
 const cvSheet = document.getElementById("cvSheet");
+const zoomOutBtn = document.getElementById("zoomOutBtn");
+const zoomResetBtn = document.getElementById("zoomResetBtn");
+const zoomInBtn = document.getElementById("zoomInBtn");
 
 const addHeadingBtn = document.getElementById("addHeadingBtn");
 const addTextBtn = document.getElementById("addTextBtn");
@@ -67,20 +70,54 @@ let currentTemplateId = CV_TEMPLATES[0].id;
 let undoStack = [];
 let zCounter = 5;
 let currentScale = 1;
+let userZoomBoost = 1;
 
 // Sheet-level two-finger pinch zoom state when pinching empty sheet/canvas
 const sheetPointers = new Map();
 let sheetPinchStart = null;
 
-function updateSheetScale() {
-  const availW = Math.max(260, canvasArea.clientWidth - 24);
-  currentScale = Math.min(1, availW / SHEET_W);
+function getFitScale() {
+  const isMobile = window.innerWidth <= 820;
+  const horizontalPad = isMobile ? 16 : 24;
+  const availW = Math.max(240, canvasArea.clientWidth - horizontalPad);
+  return Math.min(1, availW / SHEET_W);
+}
+
+function applySheetScale(scaleVal) {
+  const fit = getFitScale();
+  const minScale = Math.max(0.28, fit * 0.85);
+  const maxScale = 1.65;
+  currentScale = Math.max(minScale, Math.min(maxScale, scaleVal));
+  userZoomBoost = currentScale / Math.max(0.01, fit);
+
   cvSheet.style.transform = `scale(${currentScale})`;
   sheetScaleBox.style.width = `${Math.round(SHEET_W * currentScale)}px`;
   sheetScaleBox.style.height = `${Math.round(SHEET_H * currentScale)}px`;
+
+  if (zoomResetBtn) {
+    zoomResetBtn.textContent = `${Math.round(currentScale * 100)}%`;
+  }
+}
+
+function updateSheetScale() {
+  const fit = getFitScale();
+  applySheetScale(fit * userZoomBoost);
 }
 
 window.addEventListener("resize", updateSheetScale);
+
+if (zoomOutBtn) {
+  zoomOutBtn.addEventListener("click", () => applySheetScale(currentScale - 0.08));
+}
+if (zoomInBtn) {
+  zoomInBtn.addEventListener("click", () => applySheetScale(currentScale + 0.08));
+}
+if (zoomResetBtn) {
+  zoomResetBtn.addEventListener("click", () => {
+    userZoomBoost = 1;
+    applySheetScale(getFitScale());
+  });
+}
 
 function showPage(page) {
   if (page === "templates") {
@@ -144,12 +181,7 @@ function handleSheetPinchMove(e) {
   if (sheetPointers.size === 2 && sheetPinchStart) {
     const pts = [...sheetPointers.values()];
     const nextDist = Math.max(20, distBetween(pts[0], pts[1]));
-    const baseFit = Math.min(1, Math.max(260, canvasArea.clientWidth - 24) / SHEET_W);
-    const nextScale = Math.max(baseFit * 0.75, Math.min(1.6, sheetPinchStart.scale * (nextDist / sheetPinchStart.dist)));
-    currentScale = nextScale;
-    cvSheet.style.transform = `scale(${currentScale})`;
-    sheetScaleBox.style.width = `${Math.round(SHEET_W * currentScale)}px`;
-    sheetScaleBox.style.height = `${Math.round(SHEET_H * currentScale)}px`;
+    applySheetScale(sheetPinchStart.scale * (nextDist / sheetPinchStart.dist));
   }
 }
 
@@ -370,7 +402,6 @@ function selectBlock(el) {
   const type = el.dataset.type;
   const isText = type === "heading" || type === "text";
   const isShape = type === "shape";
-  const isDivider = type === "divider";
   const isPhoto = type === "photo";
 
   fontControls.style.display = isText ? "flex" : "none";
@@ -672,7 +703,6 @@ function createBlock({
     editable.style.color = color;
     editable.textContent = text;
 
-    // Double-tap / double-click enters text edit mode cleanly
     editable.addEventListener("dblclick", (ev) => {
       ev.stopPropagation();
       selectBlock(block);
@@ -707,19 +737,16 @@ function createBlock({
     block.appendChild(editable);
   }
 
-  // Right edge handle (Horizontal width)
   const rightEdge = document.createElement("div");
   rightEdge.className = "resize-edge-right";
   rightEdge.title = "Drag horizontally to widen/narrow";
   block.appendChild(rightEdge);
 
-  // Bottom edge handle (Vertical height)
   const bottomEdge = document.createElement("div");
   bottomEdge.className = "resize-edge-bottom";
   bottomEdge.title = "Drag vertically to make taller/shorter";
   block.appendChild(bottomEdge);
 
-  // Corner handle (Both horizontal & vertical)
   const cornerHandle = document.createElement("div");
   cornerHandle.className = "resize-handle";
   cornerHandle.title = "Drag corner to resize";
@@ -733,7 +760,6 @@ function createBlock({
 
     selectBlock(block);
 
-    // When in text-editing mode, let the user select/type text freely with 1 finger
     if (block.classList.contains("editing-text") && e.target.closest(".cv-editable")) {
       return;
     }
@@ -745,7 +771,6 @@ function createBlock({
 
     localPointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
 
-    // Two-finger pinch on selected block -> zoom font size & block size
     if (localPointers.size === 2) {
       const pts = [...localPointers.values()];
       recordUndoSnapshot();

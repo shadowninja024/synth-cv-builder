@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>Synth CV Builder — Easy Visual Resume Maker</title>
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -192,6 +192,13 @@
     <div id="canvasArea" class="canvas-area">
       <div id="sheetScaleBox" class="sheet-scale-box">
         <div id="cvSheet" class="cv-sheet" role="region" aria-label="Resume page"></div>
+      </div>
+
+      <!-- Compact Mobile Sheet Zoom Bar -->
+      <div id="mobileZoomBar" class="mobile-zoom-bar no-print" aria-label="Sheet zoom controls">
+        <button id="zoomOutBtn" class="zoom-chip-btn" type="button" title="Zoom out sheet">−</button>
+        <button id="zoomResetBtn" class="zoom-chip-label" type="button" title="Reset sheet zoom to fit">100%</button>
+        <button id="zoomInBtn" class="zoom-chip-btn" type="button" title="Zoom in sheet">+</button>
       </div>
     </div>
   </section>
