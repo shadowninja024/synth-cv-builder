@@ -576,4 +576,144 @@ function createBlock({
 
     function onResizeMove(moveEvent) {
       const dx = (moveEvent.clientX - startX) / currentScale;
-   
+      const dy = (moveEvent.clientY - startY) / currentScale;
+      const minW = type === "shape" || type === "photo" ? 40 : 110;
+      const leftPos = parseFloat(block.style.left) || 0;
+      const newW = snapVal(Math.max(minW, Math.min(SHEET_W - leftPos, origW + dx)));
+      block.style.width = `${newW}px`;
+
+      if (type === "shape" || type === "photo") {
+        const newH = snapVal(Math.max(40, Math.min(SHEET_H - (parseFloat(block.style.top) || 0), origH + dy)));
+        block.style.height = `${newH}px`;
+      }
+    }
+
+    function onResizeUp() {
+      window.removeEventListener("pointermove", onResizeMove);
+      window.removeEventListener("pointerup", onResizeUp);
+      saveDraft();
+    }
+
+    window.addEventListener("pointermove", onResizeMove);
+    window.addEventListener("pointerup", onResizeUp);
+  });
+
+  cvSheet.appendChild(block);
+  return block;
+}
+
+/* Add Buttons */
+addHeadingBtn.addEventListener("click", () => {
+  recordUndoSnapshot();
+  const b = createBlock({
+    type: "heading",
+    x: 50,
+    y: 150,
+    width: 360,
+    fontSize: 20,
+    color: "#111827",
+    text: "New Section Heading"
+  });
+  selectBlock(b);
+  saveDraft();
+});
+
+addTextBtn.addEventListener("click", () => {
+  recordUndoSnapshot();
+  const b = createBlock({
+    type: "text",
+    x: 50,
+    y: 200,
+    width: 480,
+    fontSize: 14,
+    color: "#1f2937",
+    text: "Tap or click here to type your text or bullet points..."
+  });
+  selectBlock(b);
+  saveDraft();
+});
+
+addDividerBtn.addEventListener("click", () => {
+  recordUndoSnapshot();
+  const b = createBlock({
+    type: "divider",
+    x: 48,
+    y: 270,
+    width: 696,
+    color: "#334155",
+    thickness: 2
+  });
+  selectBlock(b);
+  saveDraft();
+});
+
+function addShape(shapeType) {
+  recordUndoSnapshot();
+  const isCircle = shapeType === "circle";
+  const b = createBlock({
+    type: "shape",
+    shape: shapeType,
+    x: 120,
+    y: 220,
+    width: isCircle ? 120 : 220,
+    height: isCircle ? 120 : 110,
+    color: "#2563eb",
+    fill: "#dbeafe",
+    noFill: false,
+    thickness: 2
+  });
+  selectBlock(b);
+  saveDraft();
+}
+
+addRectBtn.addEventListener("click", () => addShape("rect"));
+addRoundRectBtn.addEventListener("click", () => addShape("round"));
+addCircleBtn.addEventListener("click", () => addShape("circle"));
+
+photoInput.addEventListener("change", (e) => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    recordUndoSnapshot();
+    const photoBlock = createBlock({
+      type: "photo",
+      x: 620,
+      y: 44,
+      width: 115,
+      height: 115,
+      src: reader.result
+    });
+    selectBlock(photoBlock);
+    saveDraft();
+  };
+  reader.readAsDataURL(file);
+  photoInput.value = "";
+});
+
+function setPageBackground(hex) {
+  recordUndoSnapshot();
+  cvSheet.style.backgroundColor = hex;
+  pageBgColor.value = hex;
+  saveDraft();
+}
+
+pageBgColor.addEventListener("change", () => setPageBackground(pageBgColor.value));
+
+document.querySelectorAll(".swatch").forEach((btn) => {
+  btn.addEventListener("click", () => setPageBackground(btn.dataset.bg));
+});
+
+/* Initialize */
+renderTemplates();
+const savedDraft = localStorage.getItem(DRAFT_STORAGE_KEY);
+if (savedDraft) {
+  try {
+    restoreState(JSON.parse(savedDraft), false);
+  } catch (_) {
+    loadTemplateIntoEditor(CV_TEMPLATES[0]);
+  }
+} else {
+  loadTemplateIntoEditor(CV_TEMPLATES[0]);
+}
+updateSheetScale();
