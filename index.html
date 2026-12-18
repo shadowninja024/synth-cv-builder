@@ -100,10 +100,10 @@
       <!-- Selected Item Inspector -->
       <div class="tool-section" id="selectedItemTools">
         <div class="tool-title">Selected Item</div>
-        <p id="selectionHint" class="helper-text">Tap or click any item on the sheet to drag, resize, or customize it.</p>
+        <p id="selectionHint" class="helper-text">Tap or click any block once to edit text or move it. Drag edges/corners to resize.</p>
 
         <div class="item-actions" id="itemControls" style="display: none;">
-          <!-- Font Family & Font Size (for text & headings) -->
+          <!-- Font Family, Font Size, Alignment & Lists (for text & headings) -->
           <div id="fontControls" style="display: none; flex-direction: column; gap: 0.45rem;">
             <label class="inline-control">
               <span>Font</span>
@@ -115,10 +115,31 @@
                 <option value='"Courier New", Courier, monospace'>Monospace</option>
               </select>
             </label>
+
             <label class="inline-control">
               <span>Size: <strong id="fontSizeVal">15px</strong></span>
               <input id="fontSizeRange" type="range" min="11" max="48" value="15" />
             </label>
+
+            <!-- Word-like Text Alignment -->
+            <div class="toolbar-subrow">
+              <span class="sublabel">Align</span>
+              <div class="seg-group" role="group" aria-label="Text alignment">
+                <button id="alignLeftBtn" class="seg-btn active" type="button" title="Align Left">Left</button>
+                <button id="alignCenterBtn" class="seg-btn" type="button" title="Align Center">Center</button>
+                <button id="alignRightBtn" class="seg-btn" type="button" title="Align Right">Right</button>
+                <button id="alignJustifyBtn" class="seg-btn" type="button" title="Justify">Justify</button>
+              </div>
+            </div>
+
+            <!-- Word-like Bullets & Numbered List -->
+            <div class="toolbar-subrow">
+              <span class="sublabel">List</span>
+              <div class="seg-group" role="group" aria-label="List formatting">
+                <button id="bulletListBtn" class="seg-btn" type="button" title="Toggle Bullet List (•)">• Bullets</button>
+                <button id="numberListBtn" class="seg-btn" type="button" title="Toggle Numbered List (1. 2. 3.)">1. Numbered</button>
+              </div>
+            </div>
           </div>
 
           <!-- Stroke / Border Color & Shape Options -->
@@ -158,9 +179,9 @@
       <div class="tool-section desktop-only-help">
         <div class="tool-title">Quick Help</div>
         <ul class="help-list">
-          <li><strong>Drag:</strong> Hold &amp; drag any block with mouse or finger.</li>
-          <li><strong>Resize:</strong> Drag the blue corner handle (or adjust size/thickness).</li>
-          <li><strong>Edit text:</strong> Tap inside any text or heading block to type.</li>
+          <li><strong>Edit &amp; Drag:</strong> Tap/click a block to select and type; drag the top/sides or use two fingers to zoom/resize.</li>
+          <li><strong>Horizontal &amp; Vertical:</strong> Drag the right edge to widen horizontally or the bottom edge to grow taller vertically.</li>
+          <li><strong>Zoom Page:</strong> Pinch with two fingers on empty sheet space to zoom the whole CV.</li>
         </ul>
       </div>
     </aside>
