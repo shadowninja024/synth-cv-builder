@@ -1,209 +1,522 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="system">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
-  <title>Synth CV Builder — Easy Visual Resume Maker</title>
-  <link rel="stylesheet" href="style.css" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Theme Switcher & Canva-Inspired Template Showcase</title>
+  <style>
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --surface-alt: #f1f5f9;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --accent: #2563eb;
+      --accent-soft: rgba(37, 99, 235, 0.12);
+      --accent-text: #ffffff;
+      --shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.12);
+      --radius: 16px;
+    }
+
+    :root[data-theme="dark"] {
+      --bg: #090d16;
+      --surface: #111827;
+      --surface-alt: #172033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #1e293b;
+      --accent: #38bdf8;
+      --accent-soft: rgba(56, 189, 248, 0.14);
+      --accent-text: #041019;
+      --shadow: 0 16px 36px -14px rgba(0, 0, 0, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 72px;
+    }
+
+    /* Header & Theme Switcher */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 24px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 36px;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-sub {
+      margin: 2px 0 0;
+      font-size: 0.875rem;
+      color: var(--muted);
+    }
+
+    .theme-switcher {
+      display: inline-flex;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .theme-switcher button {
+      border: 0;
+      background: transparent;
+      color: var(--muted);
+      padding: 7px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: background-color 0.15s ease, color 0.15s ease;
+    }
+
+    .theme-switcher button:hover {
+      color: var(--text);
+    }
+
+    .theme-switcher button[aria-pressed="true"] {
+      background: var(--accent);
+      color: var(--accent-text);
+    }
+
+    .mode-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px;
+      border-radius: 999px;
+      margin-bottom: 28px;
+    }
+
+    .section-block {
+      margin-top: 48px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      margin: 0;
+      font-size: 1.15rem;
+      letter-spacing: -0.015em;
+    }
+
+    .section-tag {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* 1. Editorial Split Hero */
+    .split-hero {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .split-hero h3 {
+      margin: 0 0 12px;
+      font-size: clamp(1.6rem, 3vw, 2.3rem);
+      line-height: 1.15;
+      letter-spacing: -0.03em;
+    }
+
+    .split-hero p {
+      margin: 0 0 20px;
+      color: var(--muted);
+    }
+
+    .split-preview {
+      background: linear-gradient(135deg, var(--accent), #7c3aed);
+      color: #ffffff;
+      border-radius: 12px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 220px;
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    /* 2. Bento Mosaic */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .bento-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .bento-span-2 {
+      grid-column: span 2;
+    }
+
+    .bento-stat {
+      font-size: 2rem;
+      font-weight: 800;
+      color: var(--accent);
+      line-height: 1.1;
+      margin-bottom: 6px;
+    }
+
+    /* 3. Timeline Stepper */
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .step-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .step-num {
+      display: inline-grid;
+      place-items: center;
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      margin-bottom: 10px;
+    }
+
+    /* 4. Showcase Strip */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .poster-tile {
+      position: relative;
+      min-height: 210px;
+      border-radius: var(--radius);
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      color: #ffffff;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+
+    .poster-1 { background: linear-gradient(160deg, #0f172a 10%, #1d4ed8 100%); }
+    .poster-2 { background: linear-gradient(160deg, #1e1b4b 10%, #db2777 100%); }
+    .poster-3 { background: linear-gradient(160deg, #064e3b 10%, #0d9488 100%); }
+
+    /* 5. Compact Matrix Table */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      color: var(--muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      background: var(--surface-alt);
+    }
+
+    tr:last-child td {
+      border-bottom: 0;
+    }
+
+    @media (max-width: 820px) {
+      .split-hero,
+      .bento-grid,
+      .stepper,
+      .showcase-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .bento-span-2 {
+        grid-column: span 1;
+      }
+    }
+  </style>
 </head>
 <body>
-  <!-- TOP NAVIGATION -->
-  <header class="top-nav no-print">
-    <div class="brand-group">
-      <div class="logo-mark">SCV</div>
+  <div class="container">
+    <header class="topbar">
       <div>
-        <div class="brand-name">Synth CV Builder</div>
-        <div class="brand-sub">Simple Drag &amp; Drop Resume Studio</div>
+        <h1 class="brand-title">Template & Theme Starter</h1>
+        <p class="brand-sub">Light, Dark, and System Default mode + distinct layout structures</p>
       </div>
-    </div>
-
-    <nav class="nav-steps" aria-label="Builder steps">
-      <button id="stepTemplatesBtn" class="step-btn active" type="button">1. Templates (100)</button>
-      <button id="stepEditorBtn" class="step-btn" type="button">2. Edit Resume</button>
-    </nav>
-
-    <div class="top-actions" id="editorTopActions" style="display: none;">
-      <button id="undoBtn" class="btn btn-light" type="button" title="Undo last change">Undo</button>
-      <button id="resetTemplateBtn" class="btn btn-light" type="button">Reset</button>
-      <button id="backToTemplatesBtn" class="btn btn-light" type="button">Templates</button>
-      <button id="printResumeBtn" class="btn btn-primary" type="button">Save PDF</button>
-    </div>
-  </header>
-
-  <!-- PAGE 1: TEMPLATE GALLERY -->
-  <section id="templatesView" class="templates-page no-print">
-    <div class="hero-strip">
-      <div>
-        <h1>Pick a CV Template to Start</h1>
-        <p>Tap or click any of the 100 layouts. Drag text, headings, shapes, or your photo anywhere on the page.</p>
+      <div class="theme-switcher" role="group" aria-label="Theme mode">
+        <button type="button" data-theme-choice="light">Light</button>
+        <button type="button" data-theme-choice="dark">Dark</button>
+        <button type="button" data-theme-choice="system">System</button>
       </div>
-      <div class="filter-controls">
-        <input id="templateSearch" type="search" class="search-input" placeholder="Search templates..." />
-        <select id="categoryFilter" class="select-input" aria-label="Filter by category">
-          <option value="all">All Categories (100)</option>
-          <option value="Modern">Modern</option>
-          <option value="Classic">Classic</option>
-          <option value="Minimal">Minimal</option>
-          <option value="Executive">Executive</option>
-          <option value="Creative">Creative</option>
-        </select>
+    </header>
+
+    <div class="mode-badge" id="active-theme-readout">Active theme preference: system</div>
+
+    <!-- Archetype 1: Editorial Split Hero -->
+    <section class="section-block" aria-label="Editorial Split Hero">
+      <div class="section-header">
+        <h2>1. Editorial Split Hero</h2>
+        <span class="section-tag">Presentation / Doc Style</span>
       </div>
-    </div>
-
-    <div id="templateGrid" class="template-grid"></div>
-  </section>
-
-  <!-- PAGE 2: DESKTOP & MOBILE VISUAL EDITOR -->
-  <section id="editorView" class="editor-page hidden">
-    <aside class="tool-dock no-print" aria-label="Resume tools">
-      <!-- Add Text, Photo & Shapes -->
-      <div class="tool-section">
-        <div class="tool-title">Add Text &amp; Photo</div>
-        <div class="add-grid">
-          <button id="addHeadingBtn" class="tool-btn" type="button">+ Heading</button>
-          <button id="addTextBtn" class="tool-btn" type="button">+ Text Box</button>
-          <label class="tool-btn file-label" for="photoInput">
-            + Photo
-            <input id="photoInput" type="file" accept="image/*" hidden />
-          </label>
-          <button id="addDividerBtn" class="tool-btn" type="button">+ Line</button>
-        </div>
-
-        <div class="tool-title" style="margin-top: 0.35rem;">Add Shape</div>
-        <div class="add-grid-3">
-          <button id="addRectBtn" class="tool-btn" type="button">+ Rect</button>
-          <button id="addRoundRectBtn" class="tool-btn" type="button">+ Rounded</button>
-          <button id="addCircleBtn" class="tool-btn" type="button">+ Circle</button>
-        </div>
-      </div>
-
-      <!-- Page Background & Grid -->
-      <div class="tool-section">
-        <div class="tool-title">Page Background</div>
-        <div class="bg-row">
-          <label class="color-chip" title="Custom page color">
-            <input id="pageBgColor" type="color" value="#ffffff" />
-            <span>Color</span>
-          </label>
-          <button class="swatch" type="button" data-bg="#ffffff" style="background:#ffffff;" title="White"></button>
-          <button class="swatch" type="button" data-bg="#f8fafc" style="background:#f8fafc;" title="Soft Gray"></button>
-          <button class="swatch" type="button" data-bg="#fefce8" style="background:#fefce8;" title="Warm Cream"></button>
-          <button class="swatch" type="button" data-bg="#f0f9ff" style="background:#f0f9ff;" title="Ice Blue"></button>
-          <button class="swatch" type="button" data-bg="#f0fdf4" style="background:#f0fdf4;" title="Soft Mint"></button>
-        </div>
-        <label class="checkbox-row">
-          <input id="snapGridToggle" type="checkbox" checked />
-          <span>Snap to 10px grid</span>
-        </label>
-      </div>
-
-      <!-- Selected Item Inspector -->
-      <div class="tool-section" id="selectedItemTools">
-        <div class="tool-title">Selected Item</div>
-        <p id="selectionHint" class="helper-text">Tap a block once to select &amp; move. Use <strong>Edit Text</strong> or double-tap to type. Pinch with 2 fingers on a selected block to zoom/size it.</p>
-
-        <div class="item-actions" id="itemControls" style="display: none;">
-          <!-- Font Family, Font Size, Alignment & Lists (for text & headings) -->
-          <div id="fontControls" style="display: none; flex-direction: column; gap: 0.45rem;">
-            <button id="editTextModeBtn" class="btn btn-light small-btn" type="button">Edit Text (Keyboard)</button>
-
-            <label class="inline-control">
-              <span>Font</span>
-              <select id="fontFamilySelect" class="mini-select">
-                <option value="inherit">Template Default</option>
-                <option value='-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif'>Sans Clean</option>
-                <option value='Georgia, Cambria, "Times New Roman", serif'>Classic Serif</option>
-                <option value='"Trebuchet MS", "Segoe UI", sans-serif'>Modern Humanist</option>
-                <option value='"Courier New", Courier, monospace'>Monospace</option>
-              </select>
-            </label>
-
-            <label class="inline-control">
-              <span>Text Size: <strong id="fontSizeVal">15px</strong></span>
-              <input id="fontSizeRange" type="range" min="11" max="64" value="15" />
-            </label>
-
-            <!-- Word-like Text Alignment -->
-            <div class="toolbar-subrow">
-              <span class="sublabel">Align</span>
-              <div class="seg-group" role="group" aria-label="Text alignment">
-                <button id="alignLeftBtn" class="seg-btn active" type="button" title="Align Left">Left</button>
-                <button id="alignCenterBtn" class="seg-btn" type="button" title="Align Center">Center</button>
-                <button id="alignRightBtn" class="seg-btn" type="button" title="Align Right">Right</button>
-                <button id="alignJustifyBtn" class="seg-btn" type="button" title="Justify">Justify</button>
-              </div>
-            </div>
-
-            <!-- Word-like Bullets & Numbered List -->
-            <div class="toolbar-subrow">
-              <span class="sublabel">List</span>
-              <div class="seg-group" role="group" aria-label="List formatting">
-                <button id="bulletListBtn" class="seg-btn" type="button" title="Toggle Bullet List (•)">• Bullets</button>
-                <button id="numberListBtn" class="seg-btn" type="button" title="Toggle Numbered List (1. 2. 3.)">1. Numbered</button>
-              </div>
-            </div>
+      <div class="split-hero">
+        <div>
+          <h3>Asymmetric headlines paired with a dedicated preview stage</h3>
+          <p>Great for landing sections, deck covers, and feature introductions where typography and visual contrast carry the message.</p>
+          <div class="pill-row">
+            <span class="pill">2-Column Split</span>
+            <span class="pill">High-Contrast Type</span>
+            <span class="pill">Adaptive Tokens</span>
           </div>
-
-          <!-- Stroke / Border Color & Shape Options -->
-          <label class="inline-control" id="borderColorRow">
-            <span id="borderColorLabel">Color</span>
-            <input id="itemColorInput" type="color" value="#111827" />
-          </label>
-
-          <div id="shapeControls" style="display: none; flex-direction: column; gap: 0.45rem;">
-            <label class="inline-control">
-              <span>Thickness: <strong id="thicknessVal">2px</strong></span>
-              <input id="thicknessRange" type="range" min="0" max="16" value="2" />
-            </label>
-
-            <div class="fill-row">
-              <label class="inline-control" style="flex: 1;">
-                <span>Fill Color</span>
-                <input id="shapeFillInput" type="color" value="#dbeafe" />
-              </label>
-              <label class="checkbox-row" style="margin: 0;">
-                <input id="noFillToggle" type="checkbox" />
-                <span>No Fill</span>
-              </label>
-            </div>
+        </div>
+        <div class="split-preview">
+          <span>FEATURED STAGE</span>
+          <div>
+            <strong>Modular Layout System</strong>
+            <div>Swap blocks without rewriting global styles.</div>
           </div>
-
-          <div class="two-col-btns">
-            <button id="duplicateItemBtn" class="btn btn-light small-btn" type="button">Duplicate</button>
-            <button id="bringFrontBtn" class="btn btn-light small-btn" type="button">Bring Front</button>
-          </div>
-
-          <button id="photoShapeBtn" class="btn btn-light small-btn" type="button" style="display:none;">Toggle Circle Photo</button>
-          <button id="deleteItemBtn" class="btn btn-danger small-btn" type="button">Delete</button>
         </div>
       </div>
+    </section>
 
-      <div class="tool-section desktop-only-help">
-        <div class="tool-title">Quick Help</div>
-        <ul class="help-list">
-          <li><strong>Move &amp; Zoom Block:</strong> 1 finger drags a block; 2 fingers pinch on a selected block to zoom text size &amp; box size together.</li>
-          <li><strong>Type Text:</strong> Tap <strong>Edit Text</strong> or double-tap a block to open typing without accidental drag/selection.</li>
-          <li><strong>Edges:</strong> Drag right edge for width or bottom edge for height.</li>
-        </ul>
+    <!-- Archetype 2: Bento Mosaic -->
+    <section class="section-block" aria-label="Bento Mosaic">
+      <div class="section-header">
+        <h2>2. Bento Feature Mosaic</h2>
+        <span class="section-tag">Overview Grid</span>
       </div>
-    </aside>
-
-    <!-- Scaled Wrapper + Fixed A4 Sheet -->
-    <div id="canvasArea" class="canvas-area">
-      <div id="sheetScaleBox" class="sheet-scale-box">
-        <div id="cvSheet" class="cv-sheet" role="region" aria-label="Resume page"></div>
+      <div class="bento-grid">
+        <div class="bento-card bento-span-2">
+          <div class="bento-stat">3 Modes</div>
+          <strong>Light, Dark & System Default</strong>
+          <p style="margin:6px 0 0;color:var(--muted);">Persists user choice in localStorage and listens to OS color-scheme changes automatically.</p>
+        </div>
+        <div class="bento-card">
+          <div class="bento-stat">5 Layouts</div>
+          <strong>Distinct Archetypes</strong>
+          <p style="margin:6px 0 0;color:var(--muted);">Avoids repeating identical card boxes across every section.</p>
+        </div>
       </div>
+    </section>
 
-      <!-- Compact Mobile Sheet Zoom Bar -->
-      <div id="mobileZoomBar" class="mobile-zoom-bar no-print" aria-label="Sheet zoom controls">
-        <button id="zoomOutBtn" class="zoom-chip-btn" type="button" title="Zoom out sheet">−</button>
-        <button id="zoomResetBtn" class="zoom-chip-label" type="button" title="Reset sheet zoom to fit">100%</button>
-        <button id="zoomInBtn" class="zoom-chip-btn" type="button" title="Zoom in sheet">+</button>
+    <!-- Archetype 3: Timeline Stepper -->
+    <section class="section-block" aria-label="Timeline Stepper">
+      <div class="section-header">
+        <h2>3. Stepper / Workflow Stream</h2>
+        <span class="section-tag">Process Style</span>
       </div>
-    </div>
-  </section>
+      <div class="stepper">
+        <div class="step-card">
+          <div class="step-num">1</div>
+          <strong>Pick Mode</strong>
+          <p style="margin:6px 0 0;color:var(--muted);">Choose Light, Dark, or follow System settings.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">2</div>
+          <strong>Select Archetype</strong>
+          <p style="margin:6px 0 0;color:var(--muted);">Match each block to its content rather than forcing one grid.</p>
+        </div>
+        <div class="step-card">
+          <div class="step-num">3</div>
+          <strong>Ship & Customize</strong>
+          <p style="margin:6px 0 0;color:var(--muted);">Tune CSS variables in <code>:root</code> and <code>:root[data-theme="dark"]</code>.</p>
+        </div>
+      </div>
+    </section>
 
-  <script src="templates.js"></script>
-  <script src="editor.js"></script>
+    <!-- Archetype 4: Showcase Strip -->
+    <section class="section-block" aria-label="Showcase Strip">
+      <div class="section-header">
+        <h2>4. Poster / Showcase Strip</h2>
+        <span class="section-tag">Visual Tiles</span>
+      </div>
+      <div class="showcase-grid">
+        <div class="poster-tile poster-1">
+          <strong>Cobalt Deck</strong>
+          <span style="font-size:0.85rem;opacity:0.9;">Bold gradient banner & concise copy</span>
+        </div>
+        <div class="poster-tile poster-2">
+          <strong>Magenta Studio</strong>
+          <span style="font-size:0.85rem;opacity:0.9;">Vibrant visual card for creative drops</span>
+        </div>
+        <div class="poster-tile poster-3">
+          <strong>Teal Field Notes</strong>
+          <span style="font-size:0.85rem;opacity:0.9;">Calm editorial tile for guides & summaries</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Archetype 5: Compact Matrix Table -->
+    <section class="section-block" aria-label="Layout Matrix">
+      <div class="section-header">
+        <h2>5. Compact Matrix Table</h2>
+        <span class="section-tag">Structured Data</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Archetype</th>
+              <th>Best For</th>
+              <th>Primary Structure</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Editorial Split Hero</strong></td>
+              <td>Intros & pitches</td>
+              <td>Asymmetric text + visual stage</td>
+            </tr>
+            <tr>
+              <td><strong>Bento Feature Mosaic</strong></td>
+              <td>Product highlights & stats</td>
+              <td>Multi-span grid modules</td>
+            </tr>
+            <tr>
+              <td><strong>Stepper Stream</strong></td>
+              <td>Tutorials & onboarding</td>
+              <td>Numbered sequential cards</td>
+            </tr>
+            <tr>
+              <td><strong>Poster Showcase</strong></td>
+              <td>Portfolios & campaigns</td>
+              <td>Gradient/media tiles with captions</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = "ui-theme-mode";
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+      const buttons = document.querySelectorAll("[data-theme-choice]");
+      const readout = document.getElementById("active-theme-readout");
+
+      function resolveTheme(mode) {
+        if (mode === "light" || mode === "dark") return mode;
+        return mediaQuery.matches ? "dark" : "light";
+      }
+
+      function applyTheme(mode) {
+        const chosen = ["light", "dark", "system"].includes(mode) ? mode : "system";
+        const effective = resolveTheme(chosen);
+        localStorage.setItem(STORAGE_KEY, chosen);
+        document.documentElement.dataset.theme = effective;
+
+        buttons.forEach((btn) => {
+          btn.setAttribute("aria-pressed", String(btn.dataset.themeChoice === chosen));
+        });
+
+        if (readout) {
+          readout.textContent =
+            chosen === "system"
+              ? `Active theme preference: system (currently ${effective})`
+              : `Active theme preference: ${chosen}`;
+        }
+      }
+
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => applyTheme(btn.dataset.themeChoice));
+      });
+
+      mediaQuery.addEventListener("change", () => {
+        if ((localStorage.getItem(STORAGE_KEY) || "system") === "system") {
+          applyTheme("system");
+        }
+      });
+
+      applyTheme(localStorage.getItem(STORAGE_KEY) || "system");
+    })();
+  </script>
 </body>
 </html>
