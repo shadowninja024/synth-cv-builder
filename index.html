@@ -6,7 +6,7 @@
   <title>Synth CV Builder — Easy Visual Resume Maker</title>
   <link rel="stylesheet" href="style.css" />
   <style>
-    /* Light / Dark / System Default Studio Theme Tokens */
+    /* Light / Dark Studio Theme Tokens */
     :root {
       --studio-bg: #f3f5f9;
       --studio-surface: #ffffff;
@@ -39,7 +39,134 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .top-nav,
+    .top-nav {
+      display: flex !important;
+      flex-direction: row !important;
+      align-items: center !important;
+      justify-content: space-between !important;
+      flex-wrap: nowrap !important;
+      gap: 0.75rem !important;
+      padding: 0.65rem 1rem !important;
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+      background-color: var(--studio-surface);
+      color: var(--studio-text);
+      border-bottom: 1px solid var(--studio-border);
+      box-shadow: var(--studio-shadow);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .brand-sub {
+      display: none;
+    }
+
+    @media (min-width: 769px) {
+      .brand-sub {
+        display: block;
+        color: var(--studio-text-muted);
+      }
+    }
+
+    /* Compact Right-Side Controls (Icon Theme Toggle + Hamburger Menu) */
+    .header-right-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin-left: auto;
+      flex-shrink: 0;
+    }
+
+    .icon-action-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--studio-border);
+      background-color: var(--studio-surface-muted);
+      color: var(--studio-text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: background-color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .icon-action-btn:hover {
+      border-color: var(--studio-accent);
+    }
+
+    .icon-action-btn svg {
+      width: 20px;
+      height: 20px;
+      display: block;
+    }
+
+    /* Hamburger visible on mobile; nav-steps & actions live in dropdown panel */
+    .menu-toggle-btn {
+      display: inline-flex;
+    }
+
+    .header-menu-panel {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 768px) {
+      .header-menu-panel {
+        display: none;
+        position: absolute;
+        top: calc(100% + 6px);
+        right: 10px;
+        width: min(290px, calc(100vw - 20px));
+        flex-direction: column;
+        align-items: stretch;
+        gap: 0.65rem;
+        padding: 0.85rem;
+        border-radius: 14px;
+        background-color: var(--studio-surface);
+        border: 1px solid var(--studio-border);
+        box-shadow: 0 18px 40px -10px rgba(0, 0, 0, 0.35);
+        z-index: 1200;
+      }
+
+      .header-menu-panel.open {
+        display: flex;
+      }
+
+      .header-menu-panel .nav-steps {
+        display: flex;
+        flex-direction: column;
+        width: 100%;
+        gap: 0.4rem;
+      }
+
+      .header-menu-panel .step-btn {
+        width: 100%;
+        text-align: left;
+      }
+
+      .header-menu-panel .top-actions {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.4rem;
+      }
+    }
+
+    @media (min-width: 769px) {
+      .menu-toggle-btn {
+        display: none;
+      }
+    }
+
     .hero-strip,
     .tool-dock,
     .mobile-zoom-bar {
@@ -49,7 +176,6 @@
       box-shadow: var(--studio-shadow);
     }
 
-    .brand-sub,
     .hero-strip p,
     .helper-text,
     .tool-title,
@@ -74,37 +200,6 @@
     .btn-primary,
     .step-btn.active,
     .seg-btn.active {
-      background-color: var(--studio-accent);
-      color: var(--studio-accent-text);
-    }
-
-    .theme-switcher {
-      display: inline-flex;
-      align-items: center;
-      gap: 2px;
-      padding: 3px;
-      border-radius: 10px;
-      background-color: var(--studio-surface-muted);
-      border: 1px solid var(--studio-border);
-    }
-
-    .theme-mode-btn {
-      border: 0;
-      background: transparent;
-      color: var(--studio-text-muted);
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease, color 0.15s ease;
-    }
-
-    .theme-mode-btn:hover {
-      color: var(--studio-text);
-    }
-
-    .theme-mode-btn[aria-pressed="true"] {
       background-color: var(--studio-accent);
       color: var(--studio-accent-text);
     }
@@ -148,7 +243,8 @@
     }
 
     @media print {
-      .theme-switcher,
+      .header-right-controls,
+      .header-menu-panel,
       .archetype-pill {
         display: none !important;
       }
@@ -156,7 +252,7 @@
   </style>
 </head>
 <body>
-  <!-- TOP NAVIGATION -->
+  <!-- COMPACT TOP NAVIGATION -->
   <header class="top-nav no-print">
     <div class="brand-group">
       <div class="logo-mark">SCV</div>
@@ -166,22 +262,56 @@
       </div>
     </div>
 
-    <nav class="nav-steps" aria-label="Builder steps">
-      <button id="stepTemplatesBtn" class="step-btn active" type="button">1. Templates (100)</button>
-      <button id="stepEditorBtn" class="step-btn" type="button">2. Edit Resume</button>
-    </nav>
+    <!-- Collapsible Navigation Panel (inline on desktop, dropdown under 3-line menu on mobile) -->
+    <div id="headerMenuPanel" class="header-menu-panel">
+      <nav class="nav-steps" aria-label="Builder steps">
+        <button id="stepTemplatesBtn" class="step-btn active" type="button">1. Templates (100)</button>
+        <button id="stepEditorBtn" class="step-btn" type="button">2. Edit Resume</button>
+      </nav>
 
-    <div class="theme-switcher" role="group" aria-label="Appearance mode">
-      <button class="theme-mode-btn" type="button" data-theme-mode="light" aria-pressed="false">Light</button>
-      <button class="theme-mode-btn" type="button" data-theme-mode="dark" aria-pressed="false">Dark</button>
-      <button class="theme-mode-btn" type="button" data-theme-mode="system" aria-pressed="true">System</button>
+      <div class="top-actions" id="editorTopActions" style="display: none;">
+        <button id="undoBtn" class="btn btn-light" type="button" title="Undo last change">Undo</button>
+        <button id="resetTemplateBtn" class="btn btn-light" type="button">Reset</button>
+        <button id="backToTemplatesBtn" class="btn btn-light" type="button">Templates</button>
+        <button id="printResumeBtn" class="btn btn-primary" type="button">Save PDF</button>
+      </div>
     </div>
 
-    <div class="top-actions" id="editorTopActions" style="display: none;">
-      <button id="undoBtn" class="btn btn-light" type="button" title="Undo last change">Undo</button>
-      <button id="resetTemplateBtn" class="btn btn-light" type="button">Reset</button>
-      <button id="backToTemplatesBtn" class="btn btn-light" type="button">Templates</button>
-      <button id="printResumeBtn" class="btn btn-primary" type="button">Save PDF</button>
+    <!-- Right-Aligned Symbol Controls: Light/Dark Toggle + 3-Line Menu -->
+    <div class="header-right-controls">
+      <button
+        id="themeToggleBtn"
+        class="icon-action-btn"
+        type="button"
+        aria-label="Toggle light or dark mode"
+        title="Toggle light/dark mode"
+      >
+        <!-- Sun Icon (shown when in dark mode to switch to light) -->
+        <svg id="sunIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none;">
+          <circle cx="12" cy="12" r="4"></circle>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+        </svg>
+        <!-- Moon Icon (shown when in light mode to switch to dark) -->
+        <svg id="moonIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 12.79A9 9 0 1 1 11.21 3a7 7 0 0 0 9.79 9.79z"></path>
+        </svg>
+      </button>
+
+      <button
+        id="menuToggleBtn"
+        class="icon-action-btn menu-toggle-btn"
+        type="button"
+        aria-label="Open menu"
+        aria-expanded="false"
+        aria-controls="headerMenuPanel"
+        title="Menu"
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <line x1="4" y1="7" x2="20" y2="7"></line>
+          <line x1="4" y1="12" x2="20" y2="12"></line>
+          <line x1="4" y1="17" x2="20" y2="17"></line>
+        </svg>
+      </button>
     </div>
   </header>
 
@@ -368,38 +498,79 @@
 
   <script>
     (() => {
+      // --- Light / Dark Symbol Toggle (persisted across views & reloads) ---
       const STORAGE_KEY = "synth_cv_theme_mode";
       const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-      const modeButtons = document.querySelectorAll(".theme-mode-btn[data-theme-mode]");
+      const themeToggleBtn = document.getElementById("themeToggleBtn");
+      const sunIcon = document.getElementById("sunIcon");
+      const moonIcon = document.getElementById("moonIcon");
 
-      function resolveTheme(mode) {
-        if (mode === "light" || mode === "dark") return mode;
+      function getInitialTheme() {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved === "light" || saved === "dark") return saved;
         return mediaQuery.matches ? "dark" : "light";
       }
 
-      function applyThemeMode(mode) {
-        const selected = ["light", "dark", "system"].includes(mode) ? mode : "system";
-        localStorage.setItem(STORAGE_KEY, selected);
-        document.documentElement.dataset.theme = resolveTheme(selected);
+      function applyTheme(theme) {
+        const effective = theme === "dark" ? "dark" : "light";
+        document.documentElement.dataset.theme = effective;
+        localStorage.setItem(STORAGE_KEY, effective);
 
-        modeButtons.forEach((btn) => {
-          btn.setAttribute("aria-pressed", String(btn.dataset.themeMode === selected));
+        if (sunIcon && moonIcon) {
+          sunIcon.style.display = effective === "dark" ? "block" : "none";
+          moonIcon.style.display = effective === "dark" ? "none" : "block";
+        }
+        if (themeToggleBtn) {
+          themeToggleBtn.setAttribute(
+            "aria-label",
+            effective === "dark" ? "Switch to light mode" : "Switch to dark mode"
+          );
+          themeToggleBtn.title = effective === "dark" ? "Switch to light mode" : "Switch to dark mode";
+        }
+      }
+
+      applyTheme(getInitialTheme());
+
+      if (themeToggleBtn) {
+        themeToggleBtn.addEventListener("click", () => {
+          const current = document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+          applyTheme(current === "dark" ? "light" : "dark");
         });
       }
 
-      modeButtons.forEach((btn) => {
-        btn.addEventListener("click", () => applyThemeMode(btn.dataset.themeMode));
-      });
+      // --- 3-Line Hamburger Dropdown Menu ---
+      const menuToggleBtn = document.getElementById("menuToggleBtn");
+      const headerMenuPanel = document.getElementById("headerMenuPanel");
 
-      mediaQuery.addEventListener("change", () => {
-        if ((localStorage.getItem(STORAGE_KEY) || "system") === "system") {
-          applyThemeMode("system");
-        }
-      });
+      function closeMenu() {
+        if (!headerMenuPanel || !menuToggleBtn) return;
+        headerMenuPanel.classList.remove("open");
+        menuToggleBtn.setAttribute("aria-expanded", "false");
+      }
 
-      applyThemeMode(localStorage.getItem(STORAGE_KEY) || "system");
+      if (menuToggleBtn && headerMenuPanel) {
+        menuToggleBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = headerMenuPanel.classList.toggle("open");
+          menuToggleBtn.setAttribute("aria-expanded", String(isOpen));
+        });
 
-      // Tag template cards with distinct layout archetypes as templates.js renders them
+        // Close menu after clicking any option inside it
+        headerMenuPanel.addEventListener("click", (e) => {
+          if (e.target.closest("button")) {
+            closeMenu();
+          }
+        });
+
+        // Close menu when tapping outside
+        document.addEventListener("click", (e) => {
+          if (!headerMenuPanel.contains(e.target) && !menuToggleBtn.contains(e.target)) {
+            closeMenu();
+          }
+        });
+      }
+
+      // --- Distinct Layout Archetype Badges & Filter ---
       const archetypes = ["editorial", "bento", "timeline", "showcase", "matrix"];
       const labels = {
         editorial: "Editorial Split",
